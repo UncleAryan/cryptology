@@ -36,6 +36,8 @@ string encrypt(string plaintext, string K) {
 
 	string L1 = R0;
 	
+	cout << "E(R0): " << expand(R0) << endl;
+	
 	return "";
 }
 
@@ -47,11 +49,11 @@ string decrypt(string ciphertext, string K1) {
 }
 
 string expand(string input) {
-	string output = input.substr(0, 3); // take first 2 bits
+	string output = input.substr(0, 2); // take first 2 bits
 	output += input[3]; // put fourth bit in third pos
 	output += input[2]; // put third bit in fourth pos
 	output += input[3]; // put fourth bit in fifth pos
 	output += input[2]; // put third bit in sixth pos
 	output += input.substr(4, 6); // add on the last 2 bits
-	return input;
+	return output;
 }
