@@ -20,16 +20,23 @@ const string S2_lookup[2][8] = {
 	{"101", "011", "000", "111", "110", "010", "001", "000"}
 };
 
+const string plaintext = "100010110101";
+const string key = "111000111";
+const string K1 = key.substr(0, 8);
+
 /*
 	Main will test Simplified DES alogrithm implementation
 	with plaintext: L0R0 = 100010110101 and key: K = 111000111
 */
 int main() {
-	string plaintext = "100010110101";
-	string key = "111000111";
-
+	cout << "Part 1: Encryption" << endl;
+	cout << "Plaintext, L0R0, is " << plaintext << endl;
 	string encrypted = encrypt(plaintext, key);
-	
+	cout << "ciphertext, R1L1, is " << encrypted << endl << endl;
+
+	cout << "----------------------------------" << endl;
+
+	string decrypted = decrypt(encrypted, K1);
 
 	return 0;
 }
@@ -39,12 +46,8 @@ int main() {
 	so it will only run 1 round
 */
 string encrypt(string plaintext, string K) {
-	cout << "Part 1: Encryption" << endl;
-	cout << "Plaintext, L0R0, is " << plaintext << endl;
-
 	string L0 = plaintext.substr(0, 6);
 	string R0 = plaintext.substr(6, 12);
-	string K1 = K.substr(0, 8); // since its only 1 round, I hardcoded key (first 8 bits out of 9)
 
 	cout << "L0 is " << L0 << endl;
 	cout << "R0 is " << R0 << endl;
@@ -68,8 +71,15 @@ string encrypt(string plaintext, string K) {
 	string f_R0_K1 = S1_lookup[first_half_row][first_half_col] + S2_lookup[second_half_row][second_half_col];
 
 	cout << "f(R0, K1) is " << f_R0_K1 << endl;
+	
+	string L1 = R0;
+	string R1 = XOR(L0, f_R0_K1);
+	
+	cout << "L1 is " << L1 << ", and R1 is " << R1 << endl;
 
-	return "";
+	string ciphertext = R1 + L1;
+
+	return ciphertext;
 }
 
 /*
@@ -90,7 +100,7 @@ int binary_to_int(string binary) {
 
 	for (int i = binary.length() - 1; i >= 0; i--) {
 		if (binary[i] == '1') {
-			output += pow(2, power);
+			output += (int)pow(2, power);
 		}
 		power++;
 	}
@@ -105,7 +115,7 @@ int binary_to_int(string binary) {
 string XOR(string expanded_R, string key) {
 	string output = "";
 
-	for (int i = 0; i < 8; i++) {
+	for (int i = 0; i < key.length(); i++) {
 		if (expanded_R[i] == key[i]) {
 			output += "0";
 		} else {
