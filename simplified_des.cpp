@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <cmath>
 
 using namespace std;
 
@@ -7,6 +8,17 @@ string encrypt(string, string);
 string decrypt(string, string);
 string expand(string);
 string XOR(string, string);
+int binary_to_int(string);
+
+const string S1_lookup[2][8] = {
+	{"101", "010", "001", "110", "011", "100", "111", "000"},
+	{"001", "100", "110", "010", "000", "111", "101", "011"}
+};
+
+const string S2_lookup[2][8] = {
+	{"100", "000", "110", "101", "111", "001", "011", "010"},
+	{"101", "011", "000", "111", "110", "010", "001", "000"}
+};
 
 /*
 	Main will test Simplified DES alogrithm implementation
@@ -44,6 +56,17 @@ string encrypt(string plaintext, string K) {
 	cout << "E(R0) is " << E_R0 << endl;
 	cout << "E(R0) XOR K1 is " << E_R0_XOR_K1 << endl;
 
+	string first_half = E_R0_XOR_K1.substr(0, 4);
+	string second_half = E_R0_XOR_K1.substr(4, 8);
+	int first_half_row = binary_to_int(first_half.substr(0, 1));
+	int first_half_col = binary_to_int(first_half.substr(1, 4));
+	int second_half_row = binary_to_int(second_half.substr(0, 1));
+	int second_half_col = binary_to_int(second_half.substr(1, 4));
+
+	cout << first_half_row << endl << first_half_col << endl;
+	cout << second_half_row << endl << second_half_col << endl;
+	
+
 	return "";
 }
 
@@ -52,6 +75,25 @@ string encrypt(string plaintext, string K) {
 */
 string decrypt(string ciphertext, string K1) {
 	return "";
+}
+
+/*
+	Didn't know if there was an easier way to convert binary to int
+	so wrote a simple method (my binary is handled as a string for simplicity). 
+	The power is length of binary as it will range from [0, binary.length() - 1]
+*/
+int binary_to_int(string binary) {
+	int power = 0;
+	int output = 0;
+
+	for (int i = binary.length() - 1; i >= 0; i--) {
+		if (binary[i] == '1') {
+			output += pow(2, power);
+		}
+		power++;
+	}
+
+	return output;
 }
 
 /*
