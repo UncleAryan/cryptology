@@ -6,6 +6,7 @@ using namespace std;
 string encrypt(string, string);
 string decrypt(string, string);
 string expand(string);
+string XOR(string, string);
 
 /*
 	Main will test Simplified DES alogrithm implementation
@@ -26,18 +27,23 @@ int main() {
 	so it will only run 1 round
 */
 string encrypt(string plaintext, string K) {
+	cout << "Part 1: Encryption" << endl;
+	cout << "Plaintext, L0R0, is " << plaintext << endl;
+
 	string L0 = plaintext.substr(0, 6);
 	string R0 = plaintext.substr(6, 12);
+	string K1 = K.substr(0, 8); // since its only 1 round, I hardcoded key (first 8 bits out of 9)
 
-	cout << "L0: " << L0 << endl;
-	cout << "R0: " << R0 << endl;
+	cout << "L0 is " << L0 << endl;
+	cout << "R0 is " << R0 << endl;
+	cout << "K1 is " << K1 << endl << endl;
 
-	string K1 = K.substr(0, 8); // since I am only encrypting 1 round, I will hardcode the key
+	string E_R0 = expand(R0);
+	string E_R0_XOR_K1 = XOR(E_R0, K1);
 
-	string L1 = R0;
-	
-	cout << "E(R0): " << expand(R0) << endl;
-	
+	cout << "E(R0) is " << E_R0 << endl;
+	cout << "E(R0) XOR K1 is " << E_R0_XOR_K1 << endl;
+
 	return "";
 }
 
@@ -46,6 +52,24 @@ string encrypt(string plaintext, string K) {
 */
 string decrypt(string ciphertext, string K1) {
 	return "";
+}
+
+/*
+	Runs the exclusive OR operation on E(R0) and K1
+	My alorithm is just run a for loop since they are both 8 bits
+*/
+string XOR(string expanded_R, string key) {
+	string output = "";
+
+	for (int i = 0; i < 8; i++) {
+		if (expanded_R[i] == key[i]) {
+			output += "0";
+		} else {
+			output += "1";
+		}
+	}
+
+	return output;
 }
 
 string expand(string input) {
