@@ -63,9 +63,11 @@ string encrypt(string plaintext, string K) {
 	int second_half_row = binary_to_int(second_half.substr(0, 1));
 	int second_half_col = binary_to_int(second_half.substr(1, 4));
 
-	cout << first_half_row << endl << first_half_col << endl;
-	cout << second_half_row << endl << second_half_col << endl;
-	
+	cout << "S1 box returns " << S1_lookup[first_half_row][first_half_col] << ", and S2 box returns " << S2_lookup[second_half_row][second_half_col] << endl << endl;
+
+	string f_R0_K1 = S1_lookup[first_half_row][first_half_col] + S2_lookup[second_half_row][second_half_col];
+
+	cout << "f(R0, K1) is " << f_R0_K1 << endl;
 
 	return "";
 }
