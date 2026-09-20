@@ -36,6 +36,7 @@ int main() {
 
 	cout << "----------------------------------" << endl;
 
+	cout << "ciphertext, R1L1, is " << encrypted << endl << endl;
 	string decrypted = decrypt(encrypted, K1);
 
 	return 0;
@@ -86,6 +87,15 @@ string encrypt(string plaintext, string K) {
 	decrypt ciphertext to obtain plaintext L0R0 back using S-DES
 */
 string decrypt(string ciphertext, string K1) {
+	string L1 = ciphertext.substr(0, 6);
+	string R1 = ciphertext.substr(6, 12);
+
+	cout << "L1 is " << L1 << endl;
+	cout << "R1 is " << R1 << endl;
+	cout << "K1 is " << K1 << endl << endl;
+
+
+	
 	return "";
 }
 
