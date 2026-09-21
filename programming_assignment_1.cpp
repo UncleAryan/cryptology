@@ -11,6 +11,7 @@
 using namespace std;
 
 void buildLookUpTables();
+int mod26(int);
 string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
 string affineCipherDecrypt(string, int);
@@ -24,7 +25,8 @@ int main() {
 	buildLookUpTables();
 
 	cout << "Affine Ciphers:" << endl;
-	cout << "Plaintext 'cleopatra' encrypted using affine function 7x + 8 gives " << affineCipherEncrypt("cleopatra", 7, 8);
+	cout << "Plaintext 'cleopatra' encrypted using affine function 7x + 8 returns " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
+	cout << "Ciphertext 'MZDVEZC' encrypted using affine function 5x + 12 when decrypted returns " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
 
 	return 0;
 }
@@ -37,12 +39,24 @@ string affineCipherDecrypt(string ciphertext, int alpha) {
 	return "";
 }
 
+/*
+	Known alpha and beta so will just use p = (a^-1)(C - b) mod 26
+*/
 string affineCipherDecrypt(string ciphertext, int alpha, int beta) {
-	return "";
+	string plaintext = "";
+
+	for (char c : ciphertext) {
+		c = toupper(c);
+		int c_num = alphabet_to_num[c];
+		int c_current_plaintext = mod26(((inverse_table[alpha]) * (c_num - beta)));
+		plaintext += num_to_alphabet[c_current_plaintext];
+	}
+
+	return plaintext;
 }
 
 /*
-	C = ((alpha)(x)) + beta
+	C = (((alpha)(x)) + beta) mod 26
 	I will interate through each character in plaintext,
 	encrypt it, and add it into a string that will be returned.
 */
@@ -52,7 +66,7 @@ string affineCipherEncrypt(string plaintext, int alpha, int beta) {
 	for (char c : plaintext) {
 		c = toupper(c);
 		int c_num = alphabet_to_num[c];
-		int c_current_cipher = ((alpha * c_num) + beta) % 26;
+		int c_current_cipher = mod26(((alpha * c_num) + beta));
 		ciphertext += num_to_alphabet[c_current_cipher];
 	}
 	
@@ -87,4 +101,16 @@ void buildLookUpTables() {
 		{23, 17},
 		{25, 25}
 	};
+}
+
+int mod26(int num) {
+	if (num > 25) {
+		return num % 26;
+	} else {
+		while (num < 0) {
+			num += 26;
+		}
+	}
+
+	return num;
 }
