@@ -4,8 +4,8 @@
 
 using namespace std;
 
-string encrypt(string, string);
-string decrypt(string, string);
+string encrypt(string);
+string decrypt(string);
 string expand(string);
 string XOR(string, string);
 int binary_to_int(string);
@@ -20,7 +20,6 @@ const string S2_lookup[2][8] = {
 	{"101", "011", "000", "111", "110", "010", "001", "000"}
 };
 
-const string plaintext = "100010110101";
 const string key = "111000111";
 const string K1 = key.substr(0, 8);
 
@@ -29,15 +28,16 @@ const string K1 = key.substr(0, 8);
 	with plaintext: L0R0 = 100010110101 and key: K = 111000111
 */
 int main() {
+	const string plaintext = "100010110101";
 	cout << "Part 1: Encryption" << endl;
 	cout << "Plaintext, L0R0, is " << plaintext << endl;
-	string encrypted = encrypt(plaintext, key);
+	string encrypted = encrypt(plaintext);
 	cout << "ciphertext, R1L1, is " << encrypted << endl << endl;
 
 	cout << "----------------------------------" << endl;
 
 	cout << "ciphertext, R1L1, is " << encrypted << endl << endl;
-	string decrypted = decrypt(encrypted, K1);
+	string decrypted = decrypt(encrypted);
 
 	return 0;
 }
@@ -46,7 +46,7 @@ int main() {
 	encrypt plaintext to obtain ciphertext C = R1L1 using S-DES
 	so it will only run 1 round
 */
-string encrypt(string plaintext, string K) {
+string encrypt(string plaintext) {
 	string L0 = plaintext.substr(0, 6);
 	string R0 = plaintext.substr(6, 12);
 
@@ -62,6 +62,7 @@ string encrypt(string plaintext, string K) {
 
 	string first_half = E_R0_XOR_K1.substr(0, 4);
 	string second_half = E_R0_XOR_K1.substr(4, 8);
+
 	int first_half_row = binary_to_int(first_half.substr(0, 1));
 	int first_half_col = binary_to_int(first_half.substr(1, 4));
 	int second_half_row = binary_to_int(second_half.substr(0, 1));
@@ -86,18 +87,42 @@ string encrypt(string plaintext, string K) {
 /*
 	decrypt ciphertext to obtain plaintext L0R0 back using S-DES
 */
-string decrypt(string ciphertext, string K1) {
-	string L1 = ciphertext.substr(0, 6);
-	string R1 = ciphertext.substr(6, 12);
+string decrypt(string ciphertext) {
+	string L1 = ciphertext.substr(6, 12);
+	string R1 = ciphertext.substr(0, 6);
 
 	cout << "L1 is " << L1 << endl;
 	cout << "R1 is " << R1 << endl;
 	cout << "K1 is " << K1 << endl << endl;
 
+	string R0 = L1;
+	string E_R0 = expand(R0);
+	string E_R0_XOR_K1 = XOR(E_R0, K1);
+	cout << "E(R0) XOR K1 is " << E_R0_XOR_K1 << endl;
 
-	
-	return "";
+	string first_half = E_R0_XOR_K1.substr(0, 4);
+	string second_half = E_R0_XOR_K1.substr(4, 8);
+
+	int first_half_row = binary_to_int(first_half.substr(0, 1));
+	int first_half_col = binary_to_int(first_half.substr(1, 4));
+	int second_half_row = binary_to_int(second_half.substr(0, 1));
+	int second_half_col = binary_to_int(second_half.substr(1, 4));
+
+	cout << "S1 box returns " << S1_lookup[first_half_row][first_half_col] << ", and S2 box returns " << S2_lookup[second_half_row][second_half_col] << endl << endl;
+
+	string f_R0_K1 = S1_lookup[first_half_row][first_half_col] + S2_lookup[second_half_row][second_half_col];
+
+	cout << "f(R0, K1) is " << f_R0_K1 << endl;
+
+	string L0 = XOR(R1, f_R0_K1);
+
+	cout << "L0 is " << L0 << ", and R0 is " << R0 << endl;
+
+	string plaintext = R1 + L1;
+
+	return plaintext;
 }
+	
 
 /*
 	Didn't know if there was an easier way to convert binary to int
@@ -119,14 +144,15 @@ int binary_to_int(string binary) {
 }
 
 /*
-	Runs the exclusive OR operation on E(R0) and K1
-	My alorithm is just run a for loop since they are both 8 bits
+	Runs the exclusive OR operation on E(R0) and K1.
+	My alorithm is just run a for loop since var1 
+	and var 2 length is always same.
 */
-string XOR(string expanded_R, string key) {
+string XOR(string var1, string var2) {
 	string output = "";
 
-	for (int i = 0; i < key.length(); i++) {
-		if (expanded_R[i] == key[i]) {
+	for (int i = 0; i < var1.length(); i++) {
+		if (var1[i] == var2[i]) {
 			output += "0";
 		} else {
 			output += "1";
