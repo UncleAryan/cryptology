@@ -38,6 +38,7 @@ int main() {
 
 	cout << "ciphertext, R1L1, is " << encrypted << endl << endl;
 	string decrypted = decrypt(encrypted);
+	cout << "Plaintext, L0R0, is " << decrypted << endl << endl;
 
 	return 0;
 }
@@ -118,7 +119,7 @@ string decrypt(string ciphertext) {
 
 	cout << "L0 is " << L0 << ", and R0 is " << R0 << endl;
 
-	string plaintext = R1 + L1;
+	string plaintext = L0 + R0;
 
 	return plaintext;
 }
