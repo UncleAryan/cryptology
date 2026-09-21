@@ -16,23 +16,15 @@ string affineCipherDecrypt(string, int, int);
 string affineCipherDecrypt(string, int);
 string affineCipherDecrypt(string, string);
 
-unordered_map<char, int> alphabet_table;
+unordered_map<char, int> alphabet_to_num;
+unordered_map<char, int> num_to_alphabet;
 unordered_map<int, int> inverse_table;
 
 int main() {
 	buildLookUpTables();
 
-	cout << endl << "Alphabet Table: " << endl;
-
-	for (auto i : alphabet_table) {
-		cout << i.first << ": " << i.second << endl;
-	}
-
-	cout << endl << "Inverse Table: " << endl;
-
-	for (auto i : inverse_table) {
-		cout << i.first << ": " << i.second << endl;
-	}
+	cout << "Affine Ciphers:" << endl;
+	cout << "Plaintext 'cleopatra' encrypted using affine function 7x + 8 gives " << affineCipherEncrypt("cleopatra", 7, 8);
 
 	return 0;
 }
@@ -59,11 +51,12 @@ string affineCipherEncrypt(string plaintext, int alpha, int beta) {
 
 	for (char c : plaintext) {
 		c = toupper(c);
-		int c_num = alphabet_table[c];
-
+		int c_num = alphabet_to_num[c];
+		int c_current_cipher = ((alpha * c_num) + beta) % 26;
+		ciphertext += num_to_alphabet[c_current_cipher];
 	}
-
-	return "";
+	
+	return ciphertext;
 }
 
 /*
@@ -75,7 +68,8 @@ string affineCipherEncrypt(string plaintext, int alpha, int beta) {
 void buildLookUpTables() {
 	int count = 0;
 	for (char c = 'A'; c <= 'Z'; c++) {
-		alphabet_table[c] = count;
+		alphabet_to_num[c] = count;
+		num_to_alphabet[count] = c;
 		count++;
 	}
 
