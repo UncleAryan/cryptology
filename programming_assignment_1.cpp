@@ -30,7 +30,7 @@ int main() {
 	cout << "Ciphertext 'TCABTIQMFHEQQMRMVMTMAQ' encrypted using affine function 3x + b for some b. Possible decryptions:" << endl;
 	affineCipherDecrypt("TCABTIQMFHEQQMRMVMTMAQ", 3);
 	cout << "The one that makes human readable sense is b = 14: TWENTYSIXPOSSIBILITIES" << endl;
-	cout << "Ciphertext 'EDSGICKXHUKLZVEQZVKXWKZUKCVUH' encrypted using affine cipher. First two letters of plaintext are 'if'. Here are all possible combinations: " << endl;
+	cout << "Ciphertext 'EDSGICKXHUKLZVEQZVKXWKZUKCVUH' encrypted using affine cipher. First two letters of plaintext are 'if'. Find key and decrypt: " << endl;
 	affineCipherDecrypt("EDSGICKXHUKLZVEQZVKXWKZUKCVUH", "if");
 
 	return 0;
@@ -67,7 +67,21 @@ void affineCipherDecrypt(string ciphertext, string knowntext) {
 		final_C -= C_values[i];
 	}
 
-	cout << "p = " << final_p << " and C = " << final_C << endl;
+	// now I got raid of b.
+	// now I calculate a.
+	final_C = mod26(final_C); // for any test case if its not in 26 or negatives
+	// now dividing over
+	int a = mod26(((final_C) * (inverse_table[final_p])));
+
+	// a is calculated, now using it I can get b
+	// I know 8a + b = 4 -> so b = 4 - 8a
+	// that is b = (C_values[0] - (p_values[0])(a)) mod 26
+
+	int b = mod26(C_values[0] - (p_values[0] * a));
+
+	// now I can call the regular function since I have key
+	cout << "Key is (a, b) = (" << a << ", " << b << ")" << endl;
+	cout << "Using the key above, '" << ciphertext << "' returns " << affineCipherDecrypt(ciphertext, a, b) << endl;
 }
 
 /*
