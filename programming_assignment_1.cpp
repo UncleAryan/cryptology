@@ -16,6 +16,7 @@ string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
 void affineCipherDecrypt(string, int);
 void affineCipherDecrypt(string, string);
+void displayAffineCipherSection();
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -24,6 +25,15 @@ unordered_map<int, int> inverse_table;
 int main() {
 	buildLookUpTables();
 
+	displayAffineCipherSection();
+
+	return 0;
+}
+
+/*
+	To make main() cleaner and easier to read.
+*/
+void displayAffineCipherSection() {
 	cout << "Affine Ciphers:" << endl;
 	cout << "Plaintext 'cleopatra' encrypted using affine function 7x + 8 returns " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
 	cout << "Ciphertext 'MZDVEZC' encrypted using affine function 5x + 12 when decrypted returns " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
@@ -32,8 +42,7 @@ int main() {
 	cout << "The one that makes human readable sense is b = 14: TWENTYSIXPOSSIBILITIES" << endl;
 	cout << "Ciphertext 'EDSGICKXHUKLZVEQZVKXWKZUKCVUH' encrypted using affine cipher. First two letters of plaintext are 'if'. Find key and decrypt: " << endl;
 	affineCipherDecrypt("EDSGICKXHUKLZVEQZVKXWKZUKCVUH", "if");
-
-	return 0;
+	cout << endl;
 }
 
 /*
