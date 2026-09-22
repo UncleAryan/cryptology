@@ -50,9 +50,19 @@ void vigenereCipherDecrypt(string ciphertext) {
 		}
 	}
 
-	for (auto i : alphabet_freq_count)
-		cout << i.first << " " << i.second
-		<< endl;
+	// finding most repeated alphabet
+	int repeatedCount = 0;
+	char mostRepeated = 'A';
+	for (auto i : alphabet_freq_count) {
+		if (i.second > repeatedCount) {
+			repeatedCount = i.second;
+			mostRepeated = i.first;
+		}
+	}
+	
+	// mapping most repeated in cipher text to 'e' (most frequent in English)
+	int shift = alphabet_to_num[mostRepeated] - alphabet_to_num['E'];
+	cout << shift;
 }
 
 /*
