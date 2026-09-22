@@ -14,11 +14,11 @@ void buildLookUpTables();
 int mod26(int);
 string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
-string affineCipherDecrypt(string, int);
-string affineCipherDecrypt(string, string);
+void affineCipherDecrypt(string, int);
+void affineCipherDecrypt(string, string);
 
 unordered_map<char, int> alphabet_to_num;
-unordered_map<char, int> num_to_alphabet;
+unordered_map<int, char> num_to_alphabet;
 unordered_map<int, int> inverse_table;
 
 int main() {
@@ -27,20 +27,64 @@ int main() {
 	cout << "Affine Ciphers:" << endl;
 	cout << "Plaintext 'cleopatra' encrypted using affine function 7x + 8 returns " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
 	cout << "Ciphertext 'MZDVEZC' encrypted using affine function 5x + 12 when decrypted returns " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
+	cout << "Ciphertext 'TCABTIQMFHEQQMRMVMTMAQ' encrypted using affine function 3x + b for some b. Possible decryptions:" << endl;
+	affineCipherDecrypt("TCABTIQMFHEQQMRMVMTMAQ", 3);
+	cout << "The one that makes human readable sense is b = 14: TWENTYSIXPOSSIBILITIES" << endl;
+	cout << "Ciphertext 'EDSGICKXHUKLZVEQZVKXWKZUKCVUH' encrypted using affine cipher. First two letters of plaintext are 'if'. Here are all possible combinations: " << endl;
+	affineCipherDecrypt("EDSGICKXHUKLZVEQZVKXWKZUKCVUH", "if");
 
 	return 0;
 }
 
-string affineCipherDecrypt(string ciphertext, string knowntext) {
-	return "";
-}
+/*
+	I know plaintext "if" matches ciphertext "ED".
+	i = 8 and E = 4 so thats 8a + b = 4
+	f = 5 and D = 3 so thats 5a + b = 3
+	when subtracted, it becomes 3a = 1 mod 26 -> a = (1)(3^-1) = (1)(9) mod 26 = 9
+	C = E(p) = ((a)(p) + b) mod 26
+	p = D(C) = ((a^-1)(C - b)) mod 26
+*/
+void affineCipherDecrypt(string ciphertext, string knowntext) {
+	string plaintext = "";
+	vector<int> p_values, C_values;
+	
 
-string affineCipherDecrypt(string ciphertext, int alpha) {
-	return "";
+	// building the equation to be subtracted
+	for (int i = 0; i < knowntext.length(); i++) {
+		int p = alphabet_to_num[toupper(knowntext[i])];
+		int C = alphabet_to_num[toupper(ciphertext[i])];
+
+		p_values.push_back(p);
+		C_values.push_back(C);
+	}
+
+	// so now C_values[i] = (p_values[i])*(a) + b
+	// subtract
+	int final_p = p_values[0];
+	int final_C = C_values[0];
+	for (int i = 1; i < p_values.size(); i++) {
+		final_p -= p_values[i];
+		final_C -= C_values[i];
+	}
+
+	cout << "p = " << final_p << " and C = " << final_C << endl;
 }
 
 /*
-	Known alpha and beta so will just use p = (a^-1)(C - b) mod 26
+	Known alpha, unknown beta. Have to find beta.
+	Since I know alpha, there are 26 possible 
+	values of beta to search through. So I will call
+	affineCipherDecrypt(string, int, int) with values 
+	from 0 to 25 for beta and check which output makes the most sense.
+*/
+void affineCipherDecrypt(string ciphertext, int alpha) {
+	for (int beta = 0; beta < 26; beta++) {
+		cout << "b = " << beta << ": " << affineCipherDecrypt(ciphertext, alpha, beta) << endl;
+	}
+}
+
+/*
+	Known alpha and beta will just use p = (a^-1)(C - b) mod 26.
 */
 string affineCipherDecrypt(string ciphertext, int alpha, int beta) {
 	string plaintext = "";
@@ -103,6 +147,10 @@ void buildLookUpTables() {
 	};
 }
 
+/*
+	Ran into issues when "% 26" returned negative values.
+	So I wrote a helper method to handle negatives.
+*/
 int mod26(int num) {
 	if (num > 25) {
 		return num % 26;
