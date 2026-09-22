@@ -19,7 +19,7 @@ void affineCipherDecrypt(string, int);
 void affineCipherDecrypt(string, string);
 void displayAffineCipherSection();
 
-void vigenereCipherDecrypt(string);
+string vigenereCipherDecrypt(string);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -28,16 +28,20 @@ unordered_map<int, int> inverse_table;
 int main() {
 	buildLookUpTables();
 
-	// displayAffineCipherSection();
-	vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA");
+	//displayAffineCipherSection();
+
+	cout << "Vigenere & Transposition Ciphers:" << endl;
+	cout << "1. " << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl;
+	
 
 	return 0;
 }
 
 /*
-	Will perform frequency count to guess key used in cipher
+	Will perform frequency count to guess key used in cipher.
+	Returns the decrypted cipher text
 */
-void vigenereCipherDecrypt(string ciphertext) {
+string vigenereCipherDecrypt(string ciphertext) {
 	unordered_map<char, int> alphabet_freq_count;
 
 	for (char alphabet : ciphertext) {
@@ -61,8 +65,17 @@ void vigenereCipherDecrypt(string ciphertext) {
 	}
 	
 	// mapping most repeated in cipher text to 'e' (most frequent in English)
-	int shift = alphabet_to_num[mostRepeated] - alphabet_to_num['E'];
-	cout << shift;
+	int shift = mod26(alphabet_to_num[mostRepeated] - alphabet_to_num['E']);
+	
+	// shifting each letter back by the shift to find plaintext
+	string plaintext = "";
+
+	for (char alphabet : ciphertext) {
+		int newAlphabetPosition = mod26(alphabet_to_num[alphabet] - shift);
+		plaintext += num_to_alphabet[newAlphabetPosition];
+	}
+
+	return plaintext;
 }
 
 /*
@@ -70,12 +83,12 @@ void vigenereCipherDecrypt(string ciphertext) {
 */
 void displayAffineCipherSection() {
 	cout << "Affine Ciphers:" << endl;
-	cout << "Plaintext 'cleopatra' encrypted using affine function 7x + 8 returns " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
-	cout << "Ciphertext 'MZDVEZC' encrypted using affine function 5x + 12 when decrypted returns " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
-	cout << "Ciphertext 'TCABTIQMFHEQQMRMVMTMAQ' encrypted using affine function 3x + b for some b. Possible decryptions:" << endl;
+	cout << "1. " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
+	cout << "2.  " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
+	cout << "3. Possible decryptions:" << endl;
 	affineCipherDecrypt("TCABTIQMFHEQQMRMVMTMAQ", 3);
 	cout << "The one that makes human readable sense is b = 14: TWENTYSIXPOSSIBILITIES" << endl;
-	cout << "Ciphertext 'EDSGICKXHUKLZVEQZVKXWKZUKCVUH' encrypted using affine cipher. First two letters of plaintext are 'if'. Find key and decrypt: " << endl;
+	cout << "4. ";
 	affineCipherDecrypt("EDSGICKXHUKLZVEQZVKXWKZUKCVUH", "if");
 	cout << endl;
 }
@@ -124,8 +137,7 @@ void affineCipherDecrypt(string ciphertext, string knowntext) {
 	int b = mod26(C_values[0] - (p_values[0] * a));
 
 	// now I can call the regular function since I have key
-	cout << "Key is (a, b) = (" << a << ", " << b << ")" << endl;
-	cout << "Using the key above, '" << ciphertext << "' returns " << affineCipherDecrypt(ciphertext, a, b) << endl;
+	cout << "Key is (a, b) = (" << a << ", " << b << ") which returns " << affineCipherDecrypt(ciphertext, a, b) << endl;
 }
 
 /*
