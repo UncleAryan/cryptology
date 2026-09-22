@@ -12,11 +12,14 @@ using namespace std;
 
 void buildLookUpTables();
 int mod26(int);
+
 string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
 void affineCipherDecrypt(string, int);
 void affineCipherDecrypt(string, string);
 void displayAffineCipherSection();
+
+void vigenereCipherDecrypt(string);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -25,9 +28,31 @@ unordered_map<int, int> inverse_table;
 int main() {
 	buildLookUpTables();
 
-	displayAffineCipherSection();
+	// displayAffineCipherSection();
+	vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA");
 
 	return 0;
+}
+
+/*
+	Will perform frequency count to guess key used in cipher
+*/
+void vigenereCipherDecrypt(string ciphertext) {
+	unordered_map<char, int> alphabet_freq_count;
+
+	for (char alphabet : ciphertext) {
+		if (alphabet_freq_count.find(alphabet) == alphabet_freq_count.end()) {
+			// find() returns end() if key wasn't found
+			alphabet_freq_count[alphabet] = 1;
+		} else {
+			// if key already exists, just add to it
+			alphabet_freq_count[alphabet] += 1;
+		}
+	}
+
+	for (auto i : alphabet_freq_count)
+		cout << i.first << " " << i.second
+		<< endl;
 }
 
 /*
