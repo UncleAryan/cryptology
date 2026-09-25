@@ -21,6 +21,8 @@ void displayAffineCipherSection();
 
 string vigenereCipherDecrypt(string);
 
+string rowTranspositionEncrypt(string);
+
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
 unordered_map<int, int> inverse_table;
@@ -32,9 +34,27 @@ int main() {
 
 	cout << "Vigenere & Transposition Ciphers:" << endl;
 	cout << "1. " << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl;
+	cout << rowTranspositionEncrypt("attack postponed until two am") << endl;
 	
 
 	return 0;
+}
+
+string rowTranspositionEncrypt(string plaintext) {
+	string ciphertext = "";
+	string new_plaintext = ""; 
+
+	// get the plaintext without spaces and all capital
+	for (char c : plaintext) {
+		if (c != ' ') {
+			new_plaintext += toupper(c);
+		}
+	}
+
+	
+
+
+	return ciphertext;
 }
 
 /*
