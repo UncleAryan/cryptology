@@ -21,7 +21,7 @@ void displayAffineCipherSection();
 
 string vigenereCipherDecrypt(string);
 
-string rowTranspositionEncrypt(string, vector<int>);
+string doubleRowTranspositionEncrypt(string, vector<int>);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -34,13 +34,13 @@ int main() {
 
 	cout << "Vigenere & Transposition Ciphers:" << endl;
 	cout << "1. " << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl;
-	cout << rowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
+	cout << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
 	
 
 	return 0;
 }
 
-string rowTranspositionEncrypt(string plaintext, vector<int> key) {
+string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
 	string ciphertext = "";
 	string new_plaintext = ""; 
 
@@ -57,7 +57,33 @@ string rowTranspositionEncrypt(string plaintext, vector<int> key) {
 		col_index_to_key[i] = key[i];
 	}
 
+	// I will use mod for new column logic
+	vector<vector<char>> grid_1;
+	vector<char> row;
+	for (char c : new_plaintext) {
+		row.push_back(c);
+		if (row.size() == key.size()) {
+			grid_1.push_back(row);
+			row.clear();
+		}
+	}
 
+	if (!row.empty()) {
+		while (row.size() < key.size()) {
+			row.push_back('X');
+		}
+		grid_1.push_back(row);
+	}
+
+
+	for (int r = 0; r < grid_1.size(); r++) {
+		for (int c = 0; c < grid_1[r].size(); c++) {
+			cout << grid_1[r][c] << " ";
+		}
+		cout << endl;
+	}
+
+	
 
 	return ciphertext;
 }
