@@ -21,7 +21,7 @@ void displayAffineCipherSection();
 
 string vigenereCipherDecrypt(string);
 
-string rowTranspositionEncrypt(string);
+string rowTranspositionEncrypt(string, vector<int>);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -34,13 +34,13 @@ int main() {
 
 	cout << "Vigenere & Transposition Ciphers:" << endl;
 	cout << "1. " << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl;
-	cout << rowTranspositionEncrypt("attack postponed until two am") << endl;
+	cout << rowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
 	
 
 	return 0;
 }
 
-string rowTranspositionEncrypt(string plaintext) {
+string rowTranspositionEncrypt(string plaintext, vector<int> key) {
 	string ciphertext = "";
 	string new_plaintext = ""; 
 
@@ -51,7 +51,12 @@ string rowTranspositionEncrypt(string plaintext) {
 		}
 	}
 
-	
+	// this to help me look up what column cooresponds to which index
+	unordered_map<int, int> col_index_to_key;
+	for (int i = 0; i < key.size(); i++) {
+		col_index_to_key[i] = key[i];
+	}
+
 
 
 	return ciphertext;
