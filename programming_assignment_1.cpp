@@ -34,11 +34,11 @@ int main() {
 
 	//displayAffineCipherSection();
 
-	cout << "Vigenere & Transposition Ciphers:" << endl;
-	cout << "1. " << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl;
-	cout << "2. " << endl;
-	cout << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
-	
+	cout << "Vigenere & Transposition Ciphers----------------" << endl;
+	cout << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl << endl;
+	cout << "2.a" << endl;
+	cout << "The message was encrypted to: " << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
+	cout << "2.b" << endl;
 
 	return 0;
 }
@@ -47,7 +47,6 @@ int main() {
 
 */
 string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
-	string ciphertext = "";
 	string new_plaintext = ""; 
 
 	// get the plaintext without spaces and all capital
@@ -59,18 +58,11 @@ string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
 	
 	vector<vector<char>> inital_grid = initGrid(new_plaintext, key);
 	string pass_1_string = readColByCol(inital_grid, key);
-	
-	cout << "Initial Grid: " << endl;
-	for (int r = 0; r < inital_grid.size(); r++) {
-		for (int c = 0; c < inital_grid[r].size(); c++) {
-			cout << inital_grid[r][c] << " ";
-		}
-		cout << endl;
-	}
 
-	cout << pass_1_string << endl;
+	vector<vector<char>> pass_1_grid = initGrid(pass_1_string, key);
+	string pass_2_string = readColByCol(pass_1_grid, key);
 
-	return ciphertext;
+	return pass_2_string;
 }
 
 /*
@@ -89,13 +81,10 @@ string readColByCol(vector<vector<char>> grid, vector<int> key) {
 		for(int r = 0; r < grid.size(); r++) {
 			pass += grid[r][key_to_col_index[k]];
 		}
-		pass += " ";
 	}
 	
-
 	return pass;
 }
-
 
 /*
 	Writes plaintext row by row under key.
@@ -152,6 +141,7 @@ string vigenereCipherDecrypt(string ciphertext) {
 	
 	// mapping most repeated in cipher text to 'e' (most frequent in English)
 	int shift = mod26(alphabet_to_num[mostRepeated] - alphabet_to_num['E']);
+	cout << "1. Using a frequency count the key was found to be " << shift << endl;
 	
 	// shifting each letter back by the shift to find plaintext
 	string plaintext = "";
@@ -160,6 +150,8 @@ string vigenereCipherDecrypt(string ciphertext) {
 		int newAlphabetPosition = mod26(alphabet_to_num[alphabet] - shift);
 		plaintext += num_to_alphabet[newAlphabetPosition];
 	}
+
+	cout << "The message was decrypted to: ";
 
 	return plaintext;
 }
