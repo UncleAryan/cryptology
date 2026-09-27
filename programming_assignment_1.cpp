@@ -40,6 +40,7 @@ vector<vector<int>> knownPlaintextAttackHillCipher(string, string);
 unordered_map<string, string> plainToCipherPair(string, string);
 vector<vector<int>> multiply2x2(vector<vector<int>>, vector<vector<int>>);
 int gcd26(int);
+void displayHillCiphersSection();
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -49,9 +50,19 @@ int main()
 {
 	buildLookUpTables();
 
-	// displayAffineCipherSection();
-	// displayVigenereAndTranspositionCipherSection();
+	displayAffineCipherSection();
+	displayVigenereAndTranspositionCipherSection();
+	displayHillCiphersSection();
 
+	return 0;
+}
+
+/*
+	Displays the Hill Cipher's section.
+	Used for abstraction and keeping main() cleaned.
+*/
+void displayHillCiphersSection()
+{
 	cout << "Hill Ciphers----------------" << endl;
 	cout << "3.a" << endl;
 	cout << "Ciphertext: " << hillCipherEncryption("Meet me at the usual place at ten rather than eight oclock", {{9, 4}, {5, 7}}) << endl
@@ -64,8 +75,6 @@ int main()
 	vector<vector<int>> key = knownPlaintextAttackHillCipher("how are you today", "ZWSENIUSPLJVEU");
 	cout << "[" << key[0][0] << ", " << key[0][1] << "]" << endl;
 	cout << "[" << key[1][0] << ", " << key[1][1] << "]" << endl;
-
-	return 0;
 }
 
 /*
