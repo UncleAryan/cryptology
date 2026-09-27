@@ -13,6 +13,7 @@ using namespace std;
 void buildLookUpTables();
 int mod26(int);
 string format(string);
+void printGrid(vector<vector<char>>);
 
 string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
@@ -24,8 +25,10 @@ string vigenereCipherDecrypt(string);
 
 string doubleRowTranspositionEncrypt(string, vector<int>);
 string doubleRowTranspositionDecrypt(string, vector<int>);
-vector<vector<char>> initGrid(string, vector<int>);
+vector<vector<char>> initGridByRow(string, vector<int>);
 string readColByCol(vector<vector<char>>, vector<int>);
+vector<vector<char>> initGridByCol(string, vector<int>);
+unordered_map<int, int> keyToColIndex(vector<int>);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -52,7 +55,45 @@ string doubleRowTranspositionDecrypt(string ciphertext, vector<int> key)
 {
 	string new_ciphertext = format(ciphertext);
 
+	vector<vector<char>> grid = initGridByCol(new_ciphertext, key);
+
+	printGrid(grid);
+
 	return "";
+}
+
+/*
+	Creates a grid from text and key with column in original key position
+	The text is broken up in chucks of how many rows form
+	Formula for calculating rows is (text length) / (key length)
+*/
+vector<vector<char>> initGridByCol(string ciphertext, vector<int> key)
+{
+	vector<vector<char>> grid = {};
+	vector<char> row;
+
+	int rows = ciphertext.length() / key.size();
+
+	vector<string> chunks;
+	for (int i = 0; i < ciphertext.length(); i += rows)
+	{
+		string chunk = ciphertext.substr(i, rows);
+		chunks.push_back(chunk);
+	}
+
+	unordered_map<int, int> key_to_col_index = keyToColIndex(key);
+
+	for (int r = 0; r < rows; r++)
+	{
+		for (int k = 1; k < key.size(); k++)
+		{
+			row.push_back(chunks[key_to_col_index[k]].at(r));
+		}
+		grid.push_back(row);
+		row.clear();
+	}
+
+	return grid;
 }
 
 /*
@@ -63,10 +104,10 @@ string doubleRowTranspositionEncrypt(string plaintext, vector<int> key)
 {
 	string new_plaintext = format(plaintext);
 
-	vector<vector<char>> inital_grid = initGrid(new_plaintext, key);
+	vector<vector<char>> inital_grid = initGridByRow(new_plaintext, key);
 	string pass_1_string = readColByCol(inital_grid, key);
 
-	vector<vector<char>> pass_1_grid = initGrid(pass_1_string, key);
+	vector<vector<char>> pass_1_grid = initGridByRow(pass_1_string, key);
 	string pass_2_string = readColByCol(pass_1_grid, key);
 
 	return pass_2_string;
@@ -90,6 +131,18 @@ string format(string text)
 	return new_text;
 }
 
+unordered_map<int, int> keyToColIndex(vector<int> key)
+{
+	unordered_map<int, int> key_to_col_index;
+
+	for (int i = 0; i < key.size(); i++)
+	{
+		key_to_col_index[key[i]] = i;
+	}
+
+	return key_to_col_index;
+}
+
 /*
 	Reads grid in order of column designated to that key starting from 1 to key.size()
 	Puts it into a single string and returns that string
@@ -97,12 +150,7 @@ string format(string text)
 string readColByCol(vector<vector<char>> grid, vector<int> key)
 {
 	string pass = "";
-	unordered_map<int, int> key_to_col_index;
-
-	for (int i = 0; i < key.size(); i++)
-	{
-		key_to_col_index[key[i]] = i;
-	}
+	unordered_map<int, int> key_to_col_index = keyToColIndex(key);
 
 	for (int k = 1; k <= key.size(); k++)
 	{
@@ -119,7 +167,7 @@ string readColByCol(vector<vector<char>> grid, vector<int> key)
 	Writes plaintext row by row under key.
 	Returns the resulting matrix.
 */
-vector<vector<char>> initGrid(string plaintext, vector<int> key)
+vector<vector<char>> initGridByRow(string plaintext, vector<int> key)
 {
 	vector<vector<char>> grid;
 	vector<char> row;
@@ -366,4 +414,19 @@ int mod26(int num)
 	}
 
 	return num;
+}
+
+/*
+	Helper method for debugging and displaying the matrix
+*/
+void printGrid(vector<vector<char>> grid)
+{
+	for (int r = 0; r < grid.size(); r++)
+	{
+		for (int c = 0; c < grid[r].size(); c++)
+		{
+			cout << grid[r][c] << " ";
+		}
+		cout << endl;
+	}
 }
