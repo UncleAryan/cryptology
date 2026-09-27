@@ -27,6 +27,7 @@ string doubleRowTranspositionEncrypt(string, vector<int>);
 string doubleRowTranspositionDecrypt(string, vector<int>);
 vector<vector<char>> initGridByRow(string, vector<int>);
 string readColByCol(vector<vector<char>>, vector<int>);
+string readRowByRow(vector<vector<char>>);
 vector<vector<char>> initGridByCol(string, vector<int>);
 unordered_map<int, int> keyToColIndex(vector<int>);
 
@@ -55,11 +56,31 @@ string doubleRowTranspositionDecrypt(string ciphertext, vector<int> key)
 {
 	string new_ciphertext = format(ciphertext);
 
-	vector<vector<char>> grid = initGridByCol(new_ciphertext, key);
+	vector<vector<char>> grid_1 = initGridByCol(new_ciphertext, key);
+	string grid_1_string = readRowByRow(grid_1);
 
-	printGrid(grid);
+	vector<vector<char>> grid_2 = initGridByCol(grid_1_string, key);
+	string grid_2_string = readRowByRow(grid_2);
 
-	return "";
+	return grid_2_string;
+}
+
+/*
+	Reads grid in order of row
+*/
+string readRowByRow(vector<vector<char>> grid)
+{
+	string pass = "";
+
+	for (int r = 0; r < grid.size(); r++)
+	{
+		for (int c = 0; c < grid[r].size(); c++)
+		{
+			pass += grid[r][c];
+		}
+	}
+
+	return pass;
 }
 
 /*
@@ -85,7 +106,7 @@ vector<vector<char>> initGridByCol(string ciphertext, vector<int> key)
 
 	for (int r = 0; r < rows; r++)
 	{
-		for (int k = 1; k < key.size(); k++)
+		for (int k = 1; k <= key.size(); k++)
 		{
 			row.push_back(chunks[key_to_col_index[k]].at(r));
 		}
