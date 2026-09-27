@@ -69,8 +69,40 @@ string hillCipherDecryption(string ciphertext, vector<vector<int>> key)
 
 	int det_K = det(key);
 	int modular_inverse = inverse_table[det_K];
+	vector<vector<int>> adjugate_matrix = getAdjugateMatrix(key);
+	vector<vector<int>> inverse_K = getInverse(modular_inverse, adjugate_matrix);
+
+	for (int r = 0; r < adjugate_matrix.size(); r++)
+	{
+		for (int c = 0; c < adjugate_matrix[r].size(); c++)
+		{
+			cout << adjugate_matrix[r][c] << " ";
+		}
+		cout << endl;
+	}
 
 	return plaintext;
+}
+
+/*
+	Multiplies the already computed modular inverse of det(K) and adjugate matrix.
+*/
+vector<vector<int>> getInverse(int det, vector<vector<int>> adjugate_matrix)
+{
+	vector<vector<int>> inverse_K;
+	vector<int> row;
+
+	for (int r = 0; r < adjugate_matrix.size(); r++)
+	{
+		for (int c = 0; c < adjugate_matrix[r].size(); c++)
+		{
+			row.push_back(mod26(det * adjugate_matrix[r][c]));
+		}
+		inverse_K.push_back(row);
+		row.clear();
+	}
+
+	return inverse_K;
 }
 
 /*
