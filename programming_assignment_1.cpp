@@ -1,6 +1,6 @@
 // Name: Aryan Panchal
 // Section: MW 2:20 PM - 4:00 PM
-// Email: apanchal@live.esu.edu 
+// Email: apanchal@live.esu.edu
 // Date: 09/27/2026
 // Purpose: Implement encryption and decryption for Affine, Vigenere, Transposition, and Hill ciphers.
 
@@ -12,6 +12,7 @@ using namespace std;
 
 void buildLookUpTables();
 int mod26(int);
+string format(string);
 
 string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
@@ -22,6 +23,7 @@ void displayAffineCipherSection();
 string vigenereCipherDecrypt(string);
 
 string doubleRowTranspositionEncrypt(string, vector<int>);
+string doubleRowTranspositionDecrypt(string, vector<int>);
 vector<vector<char>> initGrid(string, vector<int>);
 string readColByCol(vector<vector<char>>, vector<int>);
 
@@ -29,33 +31,38 @@ unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
 unordered_map<int, int> inverse_table;
 
-int main() {
+int main()
+{
 	buildLookUpTables();
 
-	//displayAffineCipherSection();
+	// displayAffineCipherSection();
 
 	cout << "Vigenere & Transposition Ciphers----------------" << endl;
-	cout << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl << endl;
+	cout << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl
+		 << endl;
 	cout << "2.a" << endl;
 	cout << "The message was encrypted to: " << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
 	cout << "2.b" << endl;
+	cout << "The message was decrypted to: " << doubleRowTranspositionDecrypt("AMRT MOEP EAEG RTFY TZTY XAWE", {3, 5, 1, 6, 2, 4}) << endl;
 
 	return 0;
 }
 
+string doubleRowTranspositionDecrypt(string ciphertext, vector<int> key)
+{
+	string new_ciphertext = format(ciphertext);
+
+	return "";
+}
+
 /*
-
+	Encrypts the plaintext using double transposition with a given key
+	Returns the final string after the second pass
 */
-string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
-	string new_plaintext = ""; 
+string doubleRowTranspositionEncrypt(string plaintext, vector<int> key)
+{
+	string new_plaintext = format(plaintext);
 
-	// get the plaintext without spaces and all capital
-	for (char c : plaintext) {
-		if (c != ' ') {
-			new_plaintext += toupper(c);
-		}
-	}
-	
 	vector<vector<char>> inital_grid = initGrid(new_plaintext, key);
 	string pass_1_string = readColByCol(inital_grid, key);
 
@@ -66,44 +73,71 @@ string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
 }
 
 /*
+	Gets the text without spaces and all capital
+*/
+string format(string text)
+{
+	string new_text = "";
+
+	for (char c : text)
+	{
+		if (c != ' ')
+		{
+			new_text += toupper(c);
+		}
+	}
+
+	return new_text;
+}
+
+/*
 	Reads grid in order of column designated to that key starting from 1 to key.size()
 	Puts it into a single string and returns that string
 */
-string readColByCol(vector<vector<char>> grid, vector<int> key) {
+string readColByCol(vector<vector<char>> grid, vector<int> key)
+{
 	string pass = "";
 	unordered_map<int, int> key_to_col_index;
-	
-	for (int i = 0; i < key.size(); i++) {
+
+	for (int i = 0; i < key.size(); i++)
+	{
 		key_to_col_index[key[i]] = i;
 	}
 
-	for (int k = 1; k <= key.size(); k++) {
-		for(int r = 0; r < grid.size(); r++) {
+	for (int k = 1; k <= key.size(); k++)
+	{
+		for (int r = 0; r < grid.size(); r++)
+		{
 			pass += grid[r][key_to_col_index[k]];
 		}
 	}
-	
+
 	return pass;
 }
 
 /*
 	Writes plaintext row by row under key.
-	Returns the initial matrix.
+	Returns the resulting matrix.
 */
-vector<vector<char>> initGrid(string plaintext, vector<int> key) {
+vector<vector<char>> initGrid(string plaintext, vector<int> key)
+{
 	vector<vector<char>> grid;
 	vector<char> row;
 
-	for (char c : plaintext) {
+	for (char c : plaintext)
+	{
 		row.push_back(c);
-		if (row.size() == key.size()) {
+		if (row.size() == key.size())
+		{
 			grid.push_back(row);
 			row.clear();
 		}
 	}
 
-	if (!row.empty()) {
-		while (row.size() < key.size()) {
+	if (!row.empty())
+	{
+		while (row.size() < key.size())
+		{
 			row.push_back('X');
 		}
 		grid.push_back(row);
@@ -116,14 +150,19 @@ vector<vector<char>> initGrid(string plaintext, vector<int> key) {
 	Will perform frequency count to guess key used in cipher.
 	Returns the decrypted cipher text
 */
-string vigenereCipherDecrypt(string ciphertext) {
+string vigenereCipherDecrypt(string ciphertext)
+{
 	unordered_map<char, int> alphabet_freq_count;
 
-	for (char alphabet : ciphertext) {
-		if (alphabet_freq_count.find(alphabet) == alphabet_freq_count.end()) {
+	for (char alphabet : ciphertext)
+	{
+		if (alphabet_freq_count.find(alphabet) == alphabet_freq_count.end())
+		{
 			// find() returns end() if key wasn't found
 			alphabet_freq_count[alphabet] = 1;
-		} else {
+		}
+		else
+		{
 			// if key already exists, just add to it
 			alphabet_freq_count[alphabet] += 1;
 		}
@@ -132,21 +171,24 @@ string vigenereCipherDecrypt(string ciphertext) {
 	// finding most repeated alphabet
 	int repeatedCount = 0;
 	char mostRepeated = 'A';
-	for (auto i : alphabet_freq_count) {
-		if (i.second > repeatedCount) {
+	for (auto i : alphabet_freq_count)
+	{
+		if (i.second > repeatedCount)
+		{
 			repeatedCount = i.second;
 			mostRepeated = i.first;
 		}
 	}
-	
+
 	// mapping most repeated in cipher text to 'e' (most frequent in English)
 	int shift = mod26(alphabet_to_num[mostRepeated] - alphabet_to_num['E']);
 	cout << "1. Using a frequency count the key was found to be " << shift << endl;
-	
+
 	// shifting each letter back by the shift to find plaintext
 	string plaintext = "";
 
-	for (char alphabet : ciphertext) {
+	for (char alphabet : ciphertext)
+	{
 		int newAlphabetPosition = mod26(alphabet_to_num[alphabet] - shift);
 		plaintext += num_to_alphabet[newAlphabetPosition];
 	}
@@ -159,7 +201,8 @@ string vigenereCipherDecrypt(string ciphertext) {
 /*
 	To make main() cleaner and easier to read.
 */
-void displayAffineCipherSection() {
+void displayAffineCipherSection()
+{
 	cout << "Affine Ciphers:" << endl;
 	cout << "1. " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
 	cout << "2.  " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
@@ -179,13 +222,14 @@ void displayAffineCipherSection() {
 	C = E(p) = ((a)(p) + b) mod 26
 	p = D(C) = ((a^-1)(C - b)) mod 26
 */
-void affineCipherDecrypt(string ciphertext, string knowntext) {
+void affineCipherDecrypt(string ciphertext, string knowntext)
+{
 	string plaintext = "";
 	vector<int> p_values, C_values;
-	
 
 	// building the equation to be subtracted
-	for (int i = 0; i < knowntext.length(); i++) {
+	for (int i = 0; i < knowntext.length(); i++)
+	{
 		int p = alphabet_to_num[toupper(knowntext[i])];
 		int C = alphabet_to_num[toupper(ciphertext[i])];
 
@@ -197,7 +241,8 @@ void affineCipherDecrypt(string ciphertext, string knowntext) {
 	// subtract
 	int final_p = p_values[0];
 	int final_C = C_values[0];
-	for (int i = 1; i < p_values.size(); i++) {
+	for (int i = 1; i < p_values.size(); i++)
+	{
 		final_p -= p_values[i];
 		final_C -= C_values[i];
 	}
@@ -220,13 +265,15 @@ void affineCipherDecrypt(string ciphertext, string knowntext) {
 
 /*
 	Known alpha, unknown beta. Have to find beta.
-	Since I know alpha, there are 26 possible 
+	Since I know alpha, there are 26 possible
 	values of beta to search through. So I will call
-	affineCipherDecrypt(string, int, int) with values 
+	affineCipherDecrypt(string, int, int) with values
 	from 0 to 25 for beta and check which output makes the most sense.
 */
-void affineCipherDecrypt(string ciphertext, int alpha) {
-	for (int beta = 0; beta < 26; beta++) {
+void affineCipherDecrypt(string ciphertext, int alpha)
+{
+	for (int beta = 0; beta < 26; beta++)
+	{
 		cout << "b = " << beta << ": " << affineCipherDecrypt(ciphertext, alpha, beta) << endl;
 	}
 }
@@ -234,10 +281,12 @@ void affineCipherDecrypt(string ciphertext, int alpha) {
 /*
 	Known alpha and beta will just use p = (a^-1)(C - b) mod 26.
 */
-string affineCipherDecrypt(string ciphertext, int alpha, int beta) {
+string affineCipherDecrypt(string ciphertext, int alpha, int beta)
+{
 	string plaintext = "";
 
-	for (char c : ciphertext) {
+	for (char c : ciphertext)
+	{
 		c = toupper(c);
 		int c_num = alphabet_to_num[c];
 		int c_current_plaintext = mod26(((inverse_table[alpha]) * (c_num - beta)));
@@ -252,16 +301,18 @@ string affineCipherDecrypt(string ciphertext, int alpha, int beta) {
 	I will interate through each character in plaintext,
 	encrypt it, and add it into a string that will be returned.
 */
-string affineCipherEncrypt(string plaintext, int alpha, int beta) {
+string affineCipherEncrypt(string plaintext, int alpha, int beta)
+{
 	string ciphertext = "";
 
-	for (char c : plaintext) {
+	for (char c : plaintext)
+	{
 		c = toupper(c);
 		int c_num = alphabet_to_num[c];
 		int c_current_cipher = mod26(((alpha * c_num) + beta));
 		ciphertext += num_to_alphabet[c_current_cipher];
 	}
-	
+
 	return ciphertext;
 }
 
@@ -271,9 +322,11 @@ string affineCipherEncrypt(string plaintext, int alpha, int beta) {
 	to be upper case regardless of what comes
 	in from parameter.
 */
-void buildLookUpTables() {
+void buildLookUpTables()
+{
 	int count = 0;
-	for (char c = 'A'; c <= 'Z'; c++) {
+	for (char c = 'A'; c <= 'Z'; c++)
+	{
 		alphabet_to_num[c] = count;
 		num_to_alphabet[count] = c;
 		count++;
@@ -291,19 +344,23 @@ void buildLookUpTables() {
 		{19, 11},
 		{21, 5},
 		{23, 17},
-		{25, 25}
-	};
+		{25, 25}};
 }
 
 /*
 	Ran into issues when "% 26" returned negative values.
 	So I wrote a helper method to handle negatives.
 */
-int mod26(int num) {
-	if (num > 25) {
+int mod26(int num)
+{
+	if (num > 25)
+	{
 		return num % 26;
-	} else {
-		while (num < 0) {
+	}
+	else
+	{
+		while (num < 0)
+		{
 			num += 26;
 		}
 	}
