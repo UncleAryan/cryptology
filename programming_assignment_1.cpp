@@ -13,7 +13,6 @@ using namespace std;
 void buildLookUpTables();
 int mod26(int);
 string format(string);
-void printGrid(vector<vector<char>>);
 
 string affineCipherEncrypt(string, int, int);
 string affineCipherDecrypt(string, int, int);
@@ -37,6 +36,10 @@ string hillCipherDecryption(string, vector<vector<int>>);
 int det(vector<vector<int>>);
 vector<vector<int>> getAdjugateMatrix(vector<vector<int>>);
 vector<vector<int>> getInverse(int, vector<vector<int>>);
+vector<vector<int>> knownPlaintextAttackHillCipher(string, string);
+unordered_map<string, string> plainToCipherPair(string, string);
+vector<vector<int>> multiply2x2(vector<vector<int>>, vector<vector<int>>);
+int gcd26(int);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -56,8 +59,116 @@ int main()
 	cout << "3.b" << endl;
 	cout << "Plaintext: " << hillCipherDecryption("YIFZMA", {{9, 13}, {2, 3}}) << endl
 		 << endl;
+	cout << "4." << endl;
+	cout << "Key: " << endl;
+	vector<vector<int>> key = knownPlaintextAttackHillCipher("how are you today", "ZWSENIUSPLJVEU");
+	cout << "[" << key[0][0] << ", " << key[0][1] << "]" << endl;
+	cout << "[" << key[1][0] << ", " << key[1][1] << "]" << endl;
 
 	return 0;
+}
+
+/*
+	Finds key using known plaintext attack for a Hill Cipher
+*/
+vector<vector<int>> knownPlaintextAttackHillCipher(string plaintext, string ciphertext)
+{
+	vector<vector<int>> key = {};
+	string new_plaintext = format(plaintext);
+	string new_ciphertext = format(ciphertext);
+
+	unordered_map<string, string> pairs = plainToCipherPair(new_plaintext, new_ciphertext);
+
+	// search through pairs to find 2 pairs that the satisfy gcd(det, 26) = 1
+	for (auto pair1 = pairs.begin(); pair1 != pairs.end(); pair1++)
+	{
+		for (auto pair2 = next(pair1); pair2 != pairs.end(); pair2++)
+		{
+			vector<vector<int>> plaintext_matrix = {
+				{alphabet_to_num[pair1->first[0]], alphabet_to_num[pair1->first[1]]},
+				{alphabet_to_num[pair2->first[0]], alphabet_to_num[pair2->first[1]]}};
+
+			int det_plaintext_matrix = det(plaintext_matrix);
+
+			if (gcd26(det_plaintext_matrix) == 1)
+			{
+				// now I can map the invertable plaintext matrix to its respective ciphertext pairs
+				vector<vector<int>> ciphertext_matrix = {
+					{alphabet_to_num[pair1->second[0]], alphabet_to_num[pair1->second[1]]},
+					{alphabet_to_num[pair2->second[0]], alphabet_to_num[pair2->second[1]]}};
+
+				vector<vector<int>> plaintext_inverse_matrix = getInverse(inverse_table[det_plaintext_matrix], getAdjugateMatrix(plaintext_matrix));
+
+				key = multiply2x2(plaintext_inverse_matrix, ciphertext_matrix);
+
+				return key;
+			}
+		}
+	}
+
+	return key;
+}
+
+/*
+	Returns gcd of n and 26
+*/
+int gcd26(int n)
+{
+	int a = mod26(n);
+	int b = 26;
+
+	// this is the Euclidean method learned when writing gcd in MASM x86 Assembly in Dr. Marm's Comp Org & Arch
+	while (a != 0)
+	{
+		int remainder = b % a;
+		b = a;
+		a = remainder;
+	}
+
+	return b;
+}
+
+/*
+	Multiplies 2 2x2 matrices together and returns result
+*/
+vector<vector<int>> multiply2x2(vector<vector<int>> m1, vector<vector<int>> m2)
+{
+	vector<vector<int>> result;
+	vector<int> row;
+
+	for (int r = 0; r < m1.size(); r++)
+	{
+		for (int c = 0; c < m1[r].size(); c++)
+		{
+			int sum = 0;
+			for (int k = 0; k < m2.size(); k++)
+			{
+				sum += m1[r][k] * m2[k][c];
+			}
+			row.push_back(mod26(sum));
+		}
+		result.push_back(row);
+		row.clear();
+	}
+
+	return result;
+}
+
+/*
+	Maps 2 plaintext alphabets to their respective 2 ciphertext alphabets.
+*/
+unordered_map<string, string> plainToCipherPair(string plaintext, string ciphertext)
+{
+	unordered_map<string, string> pairs;
+
+	for (int i = 0; i < plaintext.length(); i += 2)
+	{
+		string plaintext_block = plaintext.substr(i, 2);
+		string ciphertext_block = ciphertext.substr(i, 2);
+		pairs[plaintext_block] = ciphertext_block;
+	}
+
+	return pairs;
 }
 
 /*
@@ -606,19 +717,4 @@ int mod26(int num)
 	}
 
 	return num;
-}
-
-/*
-	Helper method for debugging and displaying the matrix
-*/
-void printGrid(vector<vector<char>> grid)
-{
-	for (int r = 0; r < grid.size(); r++)
-	{
-		for (int c = 0; c < grid[r].size(); c++)
-		{
-			cout << grid[r][c] << " ";
-		}
-		cout << endl;
-	}
 }
