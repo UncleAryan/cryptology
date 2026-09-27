@@ -31,6 +31,8 @@ vector<vector<char>> initGridByCol(string, vector<int>);
 unordered_map<int, int> keyToColIndex(vector<int>);
 void displayVigenereAndTranspositionCipherSection();
 
+string hillCipherEncryption(string, vector<vector<int>>);
+
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
 unordered_map<int, int> inverse_table;
@@ -39,10 +41,36 @@ int main()
 {
 	buildLookUpTables();
 
-	displayAffineCipherSection();
-	displayVigenereAndTranspositionCipherSection();
+	// displayAffineCipherSection();
+	// displayVigenereAndTranspositionCipherSection();
+
+	cout << "Hill Ciphers----------------" << endl;
+	cout << "3.a" << endl;
+	cout << "Ciphertext: " << hillCipherEncryption("Meet me at the usual place at ten rather than eight oclock", {{9, 4}, {5, 7}}) << endl;
 
 	return 0;
+}
+
+string hillCipherEncryption(string plaintext, vector<vector<int>> key)
+{
+	string new_plaintext = format(plaintext);
+	int rows = key.size();
+
+	// send blocks of size row into matrix multiplying function
+	for (int i = 0; i < new_plaintext.length(); i += rows)
+	{
+		string block = new_plaintext.substr(i, rows);
+		if (block.length() < rows)
+		{
+			while (block.length() < rows)
+			{
+				block += 'X';
+			}
+		}
+		cout << block << "; i = " << i << endl;
+	}
+
+	return "";
 }
 
 void displayVigenereAndTranspositionCipherSection()
@@ -51,9 +79,11 @@ void displayVigenereAndTranspositionCipherSection()
 	cout << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl
 		 << endl;
 	cout << "2.a" << endl;
-	cout << "The message was encrypted to: " << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
+	cout << "The message was encrypted to: " << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl
+		 << endl;
 	cout << "2.b" << endl;
 	cout << "The message was decrypted to: " << doubleRowTranspositionDecrypt("AMRT MOEP EAEG RTFY TZTY XAWE", {3, 5, 1, 6, 2, 4}) << endl
+		 << endl
 		 << endl;
 }
 
@@ -285,12 +315,12 @@ string vigenereCipherDecrypt(string ciphertext)
 void displayAffineCipherSection()
 {
 	cout << "Affine Ciphers----------------" << endl;
-	cout << "1. " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
-	cout << "2.  " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
-	cout << "3. Possible decryptions:" << endl;
+	cout << "1.) " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
+	cout << "2.) " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
+	cout << "3.) " << endl;
 	affineCipherDecrypt("TCABTIQMFHEQQMRMVMTMAQ", 3);
-	cout << "The one that makes human readable sense is b = 14: TWENTYSIXPOSSIBILITIES" << endl;
-	cout << "4. ";
+	cout << endl
+		 << "4.) ";
 	affineCipherDecrypt("EDSGICKXHUKLZVEQZVKXWKZUKCVUH", "if");
 	cout << endl;
 }
@@ -341,7 +371,7 @@ void affineCipherDecrypt(string ciphertext, string knowntext)
 	int b = mod26(C_values[0] - (p_values[0] * a));
 
 	// now I can call the regular function since I have key
-	cout << "Key is (a, b) = (" << a << ", " << b << ") which returns " << affineCipherDecrypt(ciphertext, a, b) << endl;
+	cout << "Decrypted message: " << affineCipherDecrypt(ciphertext, a, b) << endl;
 }
 
 /*
