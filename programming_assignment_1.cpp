@@ -33,6 +33,10 @@ void displayVigenereAndTranspositionCipherSection();
 
 string hillCipherEncryption(string, vector<vector<int>>);
 vector<int> blockToKeyMultiplication(string, vector<vector<int>>);
+string hillCipherDecryption(string, vector<vector<int>>);
+int det(vector<vector<int>>);
+vector<vector<int>> getAdjugateMatrix(vector<vector<int>>);
+vector<vector<int>> getInverse(int, vector<vector<int>>);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -47,11 +51,62 @@ int main()
 
 	cout << "Hill Ciphers----------------" << endl;
 	cout << "3.a" << endl;
-	cout << "Ciphertext: " << hillCipherEncryption("Meet me at the usual place at ten rather than eight oclock", {{9, 4}, {5, 7}}) << endl;
+	cout << "Ciphertext: " << hillCipherEncryption("Meet me at the usual place at ten rather than eight oclock", {{9, 4}, {5, 7}}) << endl
+		 << endl;
+	cout << "3.b" << endl;
+	cout << "Plaintext: " << hillCipherDecryption("YIFZMA", {{9, 13}, {2, 3}});
 
 	return 0;
 }
 
+/*
+   Performs decryption with 2x2 Hill Cipher
+*/
+string hillCipherDecryption(string ciphertext, vector<vector<int>> key)
+{
+	string new_ciphertext = format(ciphertext);
+	string plaintext = "";
+
+	int det_K = det(key);
+	int modular_inverse = inverse_table[det_K];
+
+	return plaintext;
+}
+
+/*
+	Finds and returns the adjugate matrix for a 2x2 matrix
+*/
+vector<vector<int>> getAdjugateMatrix(vector<vector<int>> K)
+{
+	vector<vector<int>> result;
+	vector<int> row;
+
+	row.push_back(K[1][1]);
+	row.push_back(mod26(K[0][1] * -1));
+
+	result.push_back(row);
+
+	row.clear();
+
+	row.push_back(mod26(K[1][0] * -1));
+	row.push_back(K[0][0]);
+
+	result.push_back(row);
+
+	return result;
+}
+
+/*
+	Finds the determinant of a 2x2 matrix and mods it with 26 then returns the result
+*/
+int det(vector<vector<int>> key)
+{
+	return mod26(key[0][0] * key[1][1]) - (key[0][1] * key[1][0]);
+}
+
+/*
+   Performs encryption with 2x2 Hill Cipher
+*/
 string hillCipherEncryption(string plaintext, vector<vector<int>> key)
 {
 	string new_plaintext = format(plaintext);
