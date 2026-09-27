@@ -32,6 +32,7 @@ unordered_map<int, int> keyToColIndex(vector<int>);
 void displayVigenereAndTranspositionCipherSection();
 
 string hillCipherEncryption(string, vector<vector<int>>);
+vector<int> blockToKeyMultiplication(string, vector<vector<int>>);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -56,6 +57,7 @@ string hillCipherEncryption(string plaintext, vector<vector<int>> key)
 	string new_plaintext = format(plaintext);
 	int rows = key.size();
 
+	cout << "Here are blocks * key products: " << endl;
 	// send blocks of size row into matrix multiplying function
 	for (int i = 0; i < new_plaintext.length(); i += rows)
 	{
@@ -67,10 +69,40 @@ string hillCipherEncryption(string plaintext, vector<vector<int>> key)
 				block += 'X';
 			}
 		}
-		cout << block << "; i = " << i << endl;
+
+		vector<int> block_to_key_multiplication = blockToKeyMultiplication(block, key);
+		cout << "(" << block_to_key_multiplication[0] << ", " << block_to_key_multiplication[1] << ")" << endl;
 	}
 
 	return "";
+}
+
+/*
+	Turns the block coming in as a string to a vector that can be multiplied into key
+	Returns the resulting matrix
+*/
+vector<int> blockToKeyMultiplication(string block_string, vector<vector<int>> key)
+{
+	vector<int> product;
+	vector<int> block_vector;
+
+	for (char c : block_string)
+	{
+		block_vector.push_back(alphabet_to_num[c]);
+	}
+
+	// multiplying begins here
+	for (int col = 0; col < key[0].size(); col++)
+	{
+		int p = 0;
+		for (int row = 0; row < key.size(); row++)
+		{
+			p += block_vector[col] * key[row][col];
+		}
+		product.push_back(p);
+	}
+
+	return product;
 }
 
 void displayVigenereAndTranspositionCipherSection()
