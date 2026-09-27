@@ -54,7 +54,8 @@ int main()
 	cout << "Ciphertext: " << hillCipherEncryption("Meet me at the usual place at ten rather than eight oclock", {{9, 4}, {5, 7}}) << endl
 		 << endl;
 	cout << "3.b" << endl;
-	cout << "Plaintext: " << hillCipherDecryption("YIFZMA", {{9, 13}, {2, 3}});
+	cout << "Plaintext: " << hillCipherDecryption("YIFZMA", {{9, 13}, {2, 3}}) << endl
+		 << endl;
 
 	return 0;
 }
@@ -72,13 +73,19 @@ string hillCipherDecryption(string ciphertext, vector<vector<int>> key)
 	vector<vector<int>> adjugate_matrix = getAdjugateMatrix(key);
 	vector<vector<int>> inverse_K = getInverse(modular_inverse, adjugate_matrix);
 
-	for (int r = 0; r < adjugate_matrix.size(); r++)
+	// now I can start splitting up the ciphertext into blocks
+	// send these blocks into my matrix multiplication method used for encryption
+	string block;
+	vector<int> plaintext_vector;
+
+	for (int i = 0; i < new_ciphertext.length(); i += 2)
 	{
-		for (int c = 0; c < adjugate_matrix[r].size(); c++)
+		block = new_ciphertext.substr(i, 2);
+		plaintext_vector = blockToKeyMultiplication(block, inverse_K);
+		for (int p : plaintext_vector)
 		{
-			cout << adjugate_matrix[r][c] << " ";
+			plaintext += num_to_alphabet[mod26(p)];
 		}
-		cout << endl;
 	}
 
 	return plaintext;
@@ -133,7 +140,7 @@ vector<vector<int>> getAdjugateMatrix(vector<vector<int>> K)
 */
 int det(vector<vector<int>> key)
 {
-	return mod26(key[0][0] * key[1][1]) - (key[0][1] * key[1][0]);
+	return mod26((key[0][0] * key[1][1]) - (key[0][1] * key[1][0]));
 }
 
 /*
