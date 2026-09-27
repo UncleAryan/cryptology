@@ -56,8 +56,8 @@ string hillCipherEncryption(string plaintext, vector<vector<int>> key)
 {
 	string new_plaintext = format(plaintext);
 	int rows = key.size();
+	string ciphertext = "";
 
-	cout << "Here are blocks * key products: " << endl;
 	// send blocks of size row into matrix multiplying function
 	for (int i = 0; i < new_plaintext.length(); i += rows)
 	{
@@ -71,10 +71,13 @@ string hillCipherEncryption(string plaintext, vector<vector<int>> key)
 		}
 
 		vector<int> block_to_key_multiplication = blockToKeyMultiplication(block, key);
-		cout << "(" << block_to_key_multiplication[0] << ", " << block_to_key_multiplication[1] << ")" << endl;
+		for (int cipher : block_to_key_multiplication)
+		{
+			ciphertext += num_to_alphabet[mod26(cipher)];
+		}
 	}
 
-	return "";
+	return ciphertext;
 }
 
 /*
@@ -97,7 +100,7 @@ vector<int> blockToKeyMultiplication(string block_string, vector<vector<int>> ke
 		int p = 0;
 		for (int row = 0; row < key.size(); row++)
 		{
-			p += block_vector[col] * key[row][col];
+			p += block_vector[row] * key[row][col];
 		}
 		product.push_back(p);
 	}
