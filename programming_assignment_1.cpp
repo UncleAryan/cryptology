@@ -20,9 +20,10 @@ void affineCipherDecrypt(string, string);
 void displayAffineCipherSection();
 
 string vigenereCipherDecrypt(string);
-vector<vector<char>> initGrid(string, vector<int>);
 
 string doubleRowTranspositionEncrypt(string, vector<int>);
+vector<vector<char>> initGrid(string, vector<int>);
+string readColByCol(vector<vector<char>>, vector<int>);
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -42,6 +43,9 @@ int main() {
 	return 0;
 }
 
+/*
+
+*/
 string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
 	string ciphertext = "";
 	string new_plaintext = ""; 
@@ -52,16 +56,11 @@ string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
 			new_plaintext += toupper(c);
 		}
 	}
-
-	// this to help me look up what column cooresponds to which index
-	unordered_map<int, int> col_index_to_key;
-	for (int i = 0; i < key.size(); i++) {
-		col_index_to_key[i] = key[i];
-	}
-
-	// I will use mod for new column logic
+	
 	vector<vector<char>> inital_grid = initGrid(new_plaintext, key);
-
+	string pass_1_string = readColByCol(inital_grid, key);
+	
+	cout << "Initial Grid: " << endl;
 	for (int r = 0; r < inital_grid.size(); r++) {
 		for (int c = 0; c < inital_grid[r].size(); c++) {
 			cout << inital_grid[r][c] << " ";
@@ -69,9 +68,39 @@ string doubleRowTranspositionEncrypt(string plaintext, vector<int> key) {
 		cout << endl;
 	}
 
+	cout << pass_1_string << endl;
+
 	return ciphertext;
 }
 
+/*
+	Reads grid in order of column designated to that key starting from 1 to key.size()
+	Puts it into a single string and returns that string
+*/
+string readColByCol(vector<vector<char>> grid, vector<int> key) {
+	string pass = "";
+	unordered_map<int, int> key_to_col_index;
+	
+	for (int i = 0; i < key.size(); i++) {
+		key_to_col_index[key[i]] = i;
+	}
+
+	for (int k = 1; k <= key.size(); k++) {
+		for(int r = 0; r < grid.size(); r++) {
+			pass += grid[r][key_to_col_index[k]];
+		}
+		pass += " ";
+	}
+	
+
+	return pass;
+}
+
+
+/*
+	Writes plaintext row by row under key.
+	Returns the initial matrix.
+*/
 vector<vector<char>> initGrid(string plaintext, vector<int> key) {
 	vector<vector<char>> grid;
 	vector<char> row;
