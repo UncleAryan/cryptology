@@ -22,7 +22,6 @@ void affineCipherDecrypt(string, string);
 void displayAffineCipherSection();
 
 string vigenereCipherDecrypt(string);
-
 string doubleRowTranspositionEncrypt(string, vector<int>);
 string doubleRowTranspositionDecrypt(string, vector<int>);
 vector<vector<char>> initGridByRow(string, vector<int>);
@@ -30,6 +29,7 @@ string readColByCol(vector<vector<char>>, vector<int>);
 string readRowByRow(vector<vector<char>>);
 vector<vector<char>> initGridByCol(string, vector<int>);
 unordered_map<int, int> keyToColIndex(vector<int>);
+void displayVigenereAndTranspositionCipherSection();
 
 unordered_map<char, int> alphabet_to_num;
 unordered_map<int, char> num_to_alphabet;
@@ -39,19 +39,28 @@ int main()
 {
 	buildLookUpTables();
 
-	// displayAffineCipherSection();
+	displayAffineCipherSection();
+	displayVigenereAndTranspositionCipherSection();
 
+	return 0;
+}
+
+void displayVigenereAndTranspositionCipherSection()
+{
 	cout << "Vigenere & Transposition Ciphers----------------" << endl;
 	cout << vigenereCipherDecrypt("LCLLEWLJAZLNNZMVYIYLHRMHZA") << endl
 		 << endl;
 	cout << "2.a" << endl;
 	cout << "The message was encrypted to: " << doubleRowTranspositionEncrypt("attack postponed until two am", {4, 3, 1, 2, 5, 6, 7}) << endl;
 	cout << "2.b" << endl;
-	cout << "The message was decrypted to: " << doubleRowTranspositionDecrypt("AMRT MOEP EAEG RTFY TZTY XAWE", {3, 5, 1, 6, 2, 4}) << endl;
-
-	return 0;
+	cout << "The message was decrypted to: " << doubleRowTranspositionDecrypt("AMRT MOEP EAEG RTFY TZTY XAWE", {3, 5, 1, 6, 2, 4}) << endl
+		 << endl;
 }
 
+/*
+	Decrypts the ciphertext using double transposition with a given key
+	Returns the final string after the second pass
+*/
 string doubleRowTranspositionDecrypt(string ciphertext, vector<int> key)
 {
 	string new_ciphertext = format(ciphertext);
@@ -152,6 +161,9 @@ string format(string text)
 	return new_text;
 }
 
+/*
+	Maps keys to their respective column index
+*/
 unordered_map<int, int> keyToColIndex(vector<int> key)
 {
 	unordered_map<int, int> key_to_col_index;
@@ -272,7 +284,7 @@ string vigenereCipherDecrypt(string ciphertext)
 */
 void displayAffineCipherSection()
 {
-	cout << "Affine Ciphers:" << endl;
+	cout << "Affine Ciphers----------------" << endl;
 	cout << "1. " << affineCipherEncrypt("cleopatra", 7, 8) << endl;
 	cout << "2.  " << affineCipherDecrypt("MZDVEZC", 5, 12) << endl;
 	cout << "3. Possible decryptions:" << endl;
