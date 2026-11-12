@@ -14,7 +14,7 @@ string ecbEncryption(string);
 string ecbDecryption(string);
 
 string cbcEncryption(string, string);
-string cbcDecryption(string);
+string cbcDecryption(string, string);
 
 void displayECB();
 void displayCBC();
@@ -53,6 +53,13 @@ void displayCBC() {
 	cout << "C1 = EK(P1 XOR IV) = EK(" << P1 << " XOR " << IV << ") = " << C1 << endl;
 	cout << "C2 = EK(P2 XOR C1) = EK(" << P2 << " XOR " << C1 << ") = " << C2 << endl;
 	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
+
+	string P1_CBC = cbcDecryption(C1, IV);
+	string P2_CBC = cbcDecryption(C2, C1);
+
+	cout << "P1 = DK(C1) XOR IV = DK(" << C1 << ") XOR " << IV << " = " << P1_CBC << endl;
+	cout << "P2 = DK(C2) XOR C1 = DK(" << C2 << ") XOR " << C1 << " = " << P2_CBC << endl;
+	cout << "(P1, P2) = (" << P1_CBC << ", " << P2_CBC << ")" << endl << endl;
 }
 
 /*
@@ -68,8 +75,11 @@ string cbcEncryption(string P, string prevCiphertext) {
 /*
 	P_i = D_K(C_i) XOR C_i-1 with D_K = 2-rounds of S-DES decryption 
 */
-string cbcDecryption(string C) {
-	return "";
+string cbcDecryption(string C, string prevCiphertext) {
+	string decryptedC = ecbDecryption(C);
+	string plaintext = XOR(decryptedC, prevCiphertext);
+
+	return plaintext;
 }
 
 void displayECB() {
