@@ -5,7 +5,7 @@
 using namespace std;
 
 string encrypt(string, string);
-string decrypt(string);
+string decrypt(string, string);
 string expand(string);
 string XOR(string, string);
 int binary_to_int(string);
@@ -30,13 +30,16 @@ const string P1 = "100010110101";
 const string P2 = "011100100110";
 
 int main() {
-	cout << "(C1, C2) = (" << ecbEncryption(P1) << ", " << ecbEncryption(P2) << ")" << endl;
+	string C1 = ecbEncryption(P1);
+	string C2 = ecbEncryption(P2);
+	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl;
+	cout << "(P1, P2) = (" << ecbDecryption(C1) << ", " << ecbDecryption(C2) << ")" << endl; 
 
 	return 0;
 }
 
 /*
-	C_i = E_K(P_i) with E_K performing 2 rounds of S-DES
+	C_i = E_K(P_i) with E_K performing 2 rounds of S-DES encryption
 	P1 -> R1K1 -> R2K2 -> C1
 	P2 -> R1K1 -> R2K2 -> C2
 */
@@ -48,8 +51,15 @@ string ecbEncryption(string P) {
 	return ciphertext;
 }
 
+/*
+	P_i = D_K(C_i) with D_K performing 2 rounds of S-DES decryption
+*/
 string ecbDecryption(string C) {
-	return "";
+	string roundOne = decrypt(C, K2);
+	string roundTwo = decrypt(roundOne, K1);
+	string plaintext = roundTwo.substr(6, 12) + roundTwo.substr(0, 6);
+
+	return plaintext;
 }
 
 /*
@@ -84,38 +94,27 @@ string encrypt(string plaintext, string key) {
 /*
 	decrypt ciphertext to obtain plaintext L0R0 back using S-DES
 */
-string decrypt(string ciphertext) {
+string decrypt(string ciphertext, string key) {
 	string L1 = ciphertext.substr(6, 12);
 	string R1 = ciphertext.substr(0, 6);
 
-	cout << "L1 is " << L1 << endl;
-	cout << "R1 is " << R1 << endl;
-	cout << "K1 is " << K1 << endl << endl;
-
 	string R0 = L1;
 	string E_R0 = expand(R0);
-	string E_R0_XOR_K1 = XOR(E_R0, K1);
-	cout << "E(R0) XOR K1 is " << E_R0_XOR_K1 << endl;
-
-	string first_half = E_R0_XOR_K1.substr(0, 4);
-	string second_half = E_R0_XOR_K1.substr(4, 8);
+	string E_R0_XOR_K = XOR(E_R0, key);
+	
+	string first_half = E_R0_XOR_K.substr(0, 4);
+	string second_half = E_R0_XOR_K.substr(4, 8);
 
 	int first_half_row = binary_to_int(first_half.substr(0, 1));
 	int first_half_col = binary_to_int(first_half.substr(1, 4));
 	int second_half_row = binary_to_int(second_half.substr(0, 1));
 	int second_half_col = binary_to_int(second_half.substr(1, 4));
 
-	cout << "S1 box returns " << S1_lookup[first_half_row][first_half_col] << ", and S2 box returns " << S2_lookup[second_half_row][second_half_col] << endl << endl;
+	string f_R0_K = S1_lookup[first_half_row][first_half_col] + S2_lookup[second_half_row][second_half_col];
 
-	string f_R0_K1 = S1_lookup[first_half_row][first_half_col] + S2_lookup[second_half_row][second_half_col];
+	string L0 = XOR(R1, f_R0_K);
 
-	cout << "f(R0, K1) is " << f_R0_K1 << endl;
-
-	string L0 = XOR(R1, f_R0_K1);
-
-	cout << "L0 is " << L0 << ", and R0 is " << R0 << endl;
-
-	string plaintext = L0 + R0;
+	string plaintext = R0 + L0;
 
 	return plaintext;
 }
