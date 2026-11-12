@@ -13,6 +13,8 @@ int binary_to_int(string);
 string ecbEncryption(string);
 string ecbDecryption(string);
 
+void displayECB();
+
 const string S1_lookup[2][8] = {
 	{"101", "010", "001", "110", "011", "100", "111", "000"},
 	{"001", "100", "110", "010", "000", "111", "101", "011"}
@@ -29,13 +31,30 @@ const string K2 = key.substr(1, 9);
 const string P1 = "100010110101";
 const string P2 = "011100100110";
 
+
 int main() {
-	string C1 = ecbEncryption(P1);
-	string C2 = ecbEncryption(P2);
-	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl;
-	cout << "(P1, P2) = (" << ecbDecryption(C1) << ", " << ecbDecryption(C2) << ")" << endl; 
+	displayECB();
 
 	return 0;
+}
+
+void displayECB() {
+	cout << "=== ECB Mode ===" << endl;
+	cout << "P1 = " << P1 << ", P2 = " << P2 << ", K = " << key << endl << endl;
+
+	string C1 = ecbEncryption(P1);
+	string C2 = ecbEncryption(P2);
+
+	cout << "C1 = EK(P1) = EK(" << P1 << ") = " << C1 << endl;
+	cout << "C1 = EK(P2) = EK(" << P2 << ") = " << C2 << endl;
+	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
+
+	string P1_ECB = ecbDecryption(C1);
+	string P2_ECB = ecbDecryption(C2);
+
+	cout << "P1 = DK(C1) = DK(" << C1 << ") = " << P1_ECB << endl;
+	cout << "P2 = DK(C2) = DK(" << C2 << ") = " << P2_ECB << endl;
+	cout << "(P1, P2) = (" << P1_ECB << ", " << P2_ECB << ")" << endl << endl;
 }
 
 /*
