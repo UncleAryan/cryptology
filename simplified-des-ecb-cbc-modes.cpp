@@ -12,6 +12,8 @@ int binary_to_int(string);
 
 string ecbEncryption(string);
 string ecbDecryption(string);
+string cbcEncryption(string);
+string cbcDecryption(string);
 
 void displayECB();
 
@@ -38,6 +40,20 @@ int main() {
 	return 0;
 }
 
+/*
+	C_i = E_K(P_i XOR C_i-1) with E_K = 2-rounds of S-DES encryption
+*/
+string cbcEncryption(string P) {
+
+}
+
+/*
+	P_i = D_K(C_i) XOR C_i-1 with D_K = 2-rounds of S-DES decryption 
+*/
+string cbcDecryption(string C) {
+
+}
+
 void displayECB() {
 	cout << "=== ECB Mode ===" << endl;
 	cout << "P1 = " << P1 << ", P2 = " << P2 << ", K = " << key << endl << endl;
@@ -59,8 +75,6 @@ void displayECB() {
 
 /*
 	C_i = E_K(P_i) with E_K performing 2 rounds of S-DES encryption
-	P1 -> R1K1 -> R2K2 -> C1
-	P2 -> R1K1 -> R2K2 -> C2
 */
 string ecbEncryption(string P) {
 	string roundOne = encrypt(P, K1);
@@ -82,8 +96,7 @@ string ecbDecryption(string C) {
 }
 
 /*
-	encrypt plaintext to obtain ciphertext C = R1L1 using S-DES
-	so it will only run 1 round
+	encrypt plaintext to obtain ciphertext using the key for that respective round using S-DES
 */
 string encrypt(string plaintext, string key) {
 	string L0 = plaintext.substr(0, 6);
@@ -111,7 +124,7 @@ string encrypt(string plaintext, string key) {
 }
 
 /*
-	decrypt ciphertext to obtain plaintext L0R0 back using S-DES
+	decrypt ciphertext to obtain plaintext using the key for that respective round using S-DES
 */
 string decrypt(string ciphertext, string key) {
 	string L1 = ciphertext.substr(6, 12);
