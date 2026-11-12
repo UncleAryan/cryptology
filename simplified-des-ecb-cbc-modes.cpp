@@ -12,10 +12,12 @@ int binary_to_int(string);
 
 string ecbEncryption(string);
 string ecbDecryption(string);
-string cbcEncryption(string);
+
+string cbcEncryption(string, string);
 string cbcDecryption(string);
 
 void displayECB();
+void displayCBC();
 
 const string S1_lookup[2][8] = {
 	{"101", "010", "001", "110", "011", "100", "111", "000"},
@@ -32,26 +34,42 @@ const string K1 = key.substr(0, 8);
 const string K2 = key.substr(1, 9);
 const string P1 = "100010110101";
 const string P2 = "011100100110";
-
+const string IV = "111111111111";
 
 int main() {
 	displayECB();
+	displayCBC();
 
 	return 0;
+}
+
+void displayCBC() {
+	cout << "=== CBC Mode ===" << endl;
+	cout << "P1 = " << P1 << ", P2 = " << P2 << ", K = " << key << ", IV = " << IV << endl << endl;
+
+	string C1 = cbcEncryption(P1, IV);
+	string C2 = cbcEncryption(P2, C1);
+
+	cout << "C1 = EK(P1 XOR IV) = EK(" << P1 << " XOR " << IV << ") = " << C1 << endl;
+	cout << "C2 = EK(P2 XOR C1) = EK(" << P2 << " XOR " << C1 << ") = " << C2 << endl;
+	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
 }
 
 /*
 	C_i = E_K(P_i XOR C_i-1) with E_K = 2-rounds of S-DES encryption
 */
-string cbcEncryption(string P) {
+string cbcEncryption(string P, string prevCiphertext) {
+	string XORed = XOR(P, prevCiphertext);
+	string ciphertext = ecbEncryption(XORed);
 
+	return ciphertext;
 }
 
 /*
 	P_i = D_K(C_i) XOR C_i-1 with D_K = 2-rounds of S-DES decryption 
 */
 string cbcDecryption(string C) {
-
+	return "";
 }
 
 void displayECB() {
