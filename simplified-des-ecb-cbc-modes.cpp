@@ -10,11 +10,11 @@ string expand(string);
 string XOR(string, string);
 int binary_to_int(string);
 
-string ecbEncryption(string);
-string ecbDecryption(string);
+string ecbEncryption(string, string);
+string ecbDecryption(string, string);
 
-string cbcEncryption(string, string);
-string cbcDecryption(string, string);
+string cbcEncryption(string, string, string);
+string cbcDecryption(string, string, string);
 
 void displayECB();
 void displayCBC();
@@ -30,12 +30,11 @@ const string S2_lookup[2][8] = {
 	{"101", "011", "000", "111", "110", "010", "001", "100"}
 };
 
-const string key = "111000111";
-const string K1 = key.substr(0, 8);
-const string K2 = key.substr(1, 9);
 const string P1_12 = "100010110101";
 const string P2_12 = "011100100110";
-const string IV = "111111111111";
+
+const string P1_48 = "110011001100110011001100110011001100110011001100";
+const string P2_48 = "110011001100100011001100110011001100110011001100";
 
 int main() {
 	displayECB();
@@ -46,23 +45,30 @@ int main() {
 }
 
 void displayAvalancheEffect() {
+	string IV = "111000111000";
+	string K = "010011001";
+
 	cout << "=== Avalanche Effect ===" << endl;
+
 
 }
 
 void displayCBC() {
-	cout << "=== CBC Mode ===" << endl;
-	cout << "P1 = " << P1_12 << ", P2 = " << P2_12 << ", K = " << key << ", IV = " << IV << endl << endl;
+	string IV = "111111111111";
+	string K = "111000111";
 
-	string C1 = cbcEncryption(P1_12, IV);
-	string C2 = cbcEncryption(P2_12, C1);
+	cout << "=== CBC Mode ===" << endl;
+	cout << "P1 = " << P1_12 << ", P2 = " << P2_12 << ", K = " << K << ", IV = " << IV << endl << endl;
+
+	string C1 = cbcEncryption(P1_12, IV, K);
+	string C2 = cbcEncryption(P2_12, C1, K);
 
 	cout << "C1 = EK(P1 XOR IV) = EK(" << P1_12 << " XOR " << IV << ") = " << C1 << endl;
 	cout << "C2 = EK(P2 XOR C1) = EK(" << P2_12 << " XOR " << C1 << ") = " << C2 << endl;
 	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
 
-	string P1_CBC = cbcDecryption(C1, IV);
-	string P2_CBC = cbcDecryption(C2, C1);
+	string P1_CBC = cbcDecryption(C1, IV, K);
+	string P2_CBC = cbcDecryption(C2, C1, K);
 
 	cout << "P1 = DK(C1) XOR IV = DK(" << C1 << ") XOR " << IV << " = " << P1_CBC << endl;
 	cout << "P2 = DK(C2) XOR C1 = DK(" << C2 << ") XOR " << C1 << " = " << P2_CBC << endl;
@@ -72,9 +78,9 @@ void displayCBC() {
 /*
 	C_i = E_K(P_i XOR C_i-1) with E_K = 2-rounds of S-DES encryption
 */
-string cbcEncryption(string P, string prevCiphertext) {
+string cbcEncryption(string P, string prevCiphertext, string K) {
 	string XORed = XOR(P, prevCiphertext);
-	string ciphertext = ecbEncryption(XORed);
+	string ciphertext = ecbEncryption(XORed, K);
 
 	return ciphertext;
 }
@@ -82,26 +88,28 @@ string cbcEncryption(string P, string prevCiphertext) {
 /*
 	P_i = D_K(C_i) XOR C_i-1 with D_K = 2-rounds of S-DES decryption 
 */
-string cbcDecryption(string C, string prevCiphertext) {
-	string decryptedC = ecbDecryption(C);
+string cbcDecryption(string C, string prevCiphertext, string K) {
+	string decryptedC = ecbDecryption(C, K);
 	string plaintext = XOR(decryptedC, prevCiphertext);
 
 	return plaintext;
 }
 
 void displayECB() {
-	cout << "=== ECB Mode ===" << endl;
-	cout << "P1 = " << P1_12 << ", P2 = " << P2_12 << ", K = " << key << endl << endl;
+	string K = "111000111";
 
-	string C1 = ecbEncryption(P1_12);
-	string C2 = ecbEncryption(P2_12);
+	cout << "=== ECB Mode ===" << endl;
+	cout << "P1 = " << P1_12 << ", P2 = " << P2_12 << ", K = " << K << endl << endl;
+
+	string C1 = ecbEncryption(P1_12, K);
+	string C2 = ecbEncryption(P2_12, K);
 
 	cout << "C1 = EK(P1) = EK(" << P1_12 << ") = " << C1 << endl;
 	cout << "C1 = EK(P2) = EK(" << P2_12 << ") = " << C2 << endl;
 	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
 
-	string P1_ECB = ecbDecryption(C1);
-	string P2_ECB = ecbDecryption(C2);
+	string P1_ECB = ecbDecryption(C1, K);
+	string P2_ECB = ecbDecryption(C2, K);
 
 	cout << "P1 = DK(C1) = DK(" << C1 << ") = " << P1_ECB << endl;
 	cout << "P2 = DK(C2) = DK(" << C2 << ") = " << P2_ECB << endl;
@@ -111,7 +119,10 @@ void displayECB() {
 /*
 	C_i = E_K(P_i) with E_K performing 2 rounds of S-DES encryption
 */
-string ecbEncryption(string P) {
+string ecbEncryption(string P, string K) {
+	string K1 = K.substr(0, 8);
+	string K2 = K.substr(1, 9);
+
 	string roundOne = encrypt(P, K1);
 	string roundTwo = encrypt(roundOne, K2);
 	string ciphertext = roundTwo.substr(6, 12) + roundTwo.substr(0, 6);
@@ -122,7 +133,10 @@ string ecbEncryption(string P) {
 /*
 	P_i = D_K(C_i) with D_K performing 2 rounds of S-DES decryption
 */
-string ecbDecryption(string C) {
+string ecbDecryption(string C, string K) {
+	string K1 = K.substr(0, 8);
+	string K2 = K.substr(1, 9);
+
 	string roundOne = decrypt(C, K2);
 	string roundTwo = decrypt(roundOne, K1);
 	string plaintext = roundTwo.substr(6, 12) + roundTwo.substr(0, 6);
@@ -131,14 +145,14 @@ string ecbDecryption(string C) {
 }
 
 /*
-	encrypt plaintext to obtain ciphertext using the key for that respective round using S-DES
+	encrypt plaintext to obtain ciphertext using the K for that respective round using S-DES
 */
-string encrypt(string plaintext, string key) {
+string encrypt(string plaintext, string K) {
 	string L0 = plaintext.substr(0, 6);
 	string R0 = plaintext.substr(6, 12);
 
 	string E_R0 = expand(R0);
-	string E_R0_XOR_K = XOR(E_R0, key);
+	string E_R0_XOR_K = XOR(E_R0, K);
 
 	string first_half = E_R0_XOR_K.substr(0, 4);
 	string second_half = E_R0_XOR_K.substr(4, 8);
@@ -159,15 +173,15 @@ string encrypt(string plaintext, string key) {
 }
 
 /*
-	decrypt ciphertext to obtain plaintext using the key for that respective round using S-DES
+	decrypt ciphertext to obtain plaintext using the K for that respective round using S-DES
 */
-string decrypt(string ciphertext, string key) {
+string decrypt(string ciphertext, string K) {
 	string L1 = ciphertext.substr(6, 12);
 	string R1 = ciphertext.substr(0, 6);
 
 	string R0 = L1;
 	string E_R0 = expand(R0);
-	string E_R0_XOR_K = XOR(E_R0, key);
+	string E_R0_XOR_K = XOR(E_R0, K);
 	
 	string first_half = E_R0_XOR_K.substr(0, 4);
 	string second_half = E_R0_XOR_K.substr(4, 8);
