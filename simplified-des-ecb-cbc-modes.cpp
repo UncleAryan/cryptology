@@ -18,6 +18,7 @@ string cbcDecryption(string, string);
 
 void displayECB();
 void displayCBC();
+void displayAvalancheEffect();
 
 const string S1_lookup[2][8] = {
 	{"101", "010", "001", "110", "011", "100", "111", "000"},
@@ -32,26 +33,32 @@ const string S2_lookup[2][8] = {
 const string key = "111000111";
 const string K1 = key.substr(0, 8);
 const string K2 = key.substr(1, 9);
-const string P1 = "100010110101";
-const string P2 = "011100100110";
+const string P1_12 = "100010110101";
+const string P2_12 = "011100100110";
 const string IV = "111111111111";
 
 int main() {
 	displayECB();
 	displayCBC();
+	displayAvalancheEffect();
 
 	return 0;
 }
 
+void displayAvalancheEffect() {
+	cout << "=== Avalanche Effect ===" << endl;
+
+}
+
 void displayCBC() {
 	cout << "=== CBC Mode ===" << endl;
-	cout << "P1 = " << P1 << ", P2 = " << P2 << ", K = " << key << ", IV = " << IV << endl << endl;
+	cout << "P1 = " << P1_12 << ", P2 = " << P2_12 << ", K = " << key << ", IV = " << IV << endl << endl;
 
-	string C1 = cbcEncryption(P1, IV);
-	string C2 = cbcEncryption(P2, C1);
+	string C1 = cbcEncryption(P1_12, IV);
+	string C2 = cbcEncryption(P2_12, C1);
 
-	cout << "C1 = EK(P1 XOR IV) = EK(" << P1 << " XOR " << IV << ") = " << C1 << endl;
-	cout << "C2 = EK(P2 XOR C1) = EK(" << P2 << " XOR " << C1 << ") = " << C2 << endl;
+	cout << "C1 = EK(P1 XOR IV) = EK(" << P1_12 << " XOR " << IV << ") = " << C1 << endl;
+	cout << "C2 = EK(P2 XOR C1) = EK(" << P2_12 << " XOR " << C1 << ") = " << C2 << endl;
 	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
 
 	string P1_CBC = cbcDecryption(C1, IV);
@@ -84,13 +91,13 @@ string cbcDecryption(string C, string prevCiphertext) {
 
 void displayECB() {
 	cout << "=== ECB Mode ===" << endl;
-	cout << "P1 = " << P1 << ", P2 = " << P2 << ", K = " << key << endl << endl;
+	cout << "P1 = " << P1_12 << ", P2 = " << P2_12 << ", K = " << key << endl << endl;
 
-	string C1 = ecbEncryption(P1);
-	string C2 = ecbEncryption(P2);
+	string C1 = ecbEncryption(P1_12);
+	string C2 = ecbEncryption(P2_12);
 
-	cout << "C1 = EK(P1) = EK(" << P1 << ") = " << C1 << endl;
-	cout << "C1 = EK(P2) = EK(" << P2 << ") = " << C2 << endl;
+	cout << "C1 = EK(P1) = EK(" << P1_12 << ") = " << C1 << endl;
+	cout << "C1 = EK(P2) = EK(" << P2_12 << ") = " << C2 << endl;
 	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
 
 	string P1_ECB = ecbDecryption(C1);
