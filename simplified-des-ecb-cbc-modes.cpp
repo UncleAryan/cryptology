@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <cmath>
+#include <vector>
 
 using namespace std;
 
@@ -49,8 +50,38 @@ void displayAvalancheEffect() {
 	string K = "010011001";
 
 	cout << "=== Avalanche Effect ===" << endl;
+	cout << "P1 = " << P1_48 << ", P2 = " << P2_48 << ", K = " << K << ", IV = " << IV << endl << endl;
+	
+	// sending in 12 bits in 4 batches to CBC for C1, C2
+	string C1 = "";
+	string C1_prev = "";
+	string C2 = "";
+	string C2_prev = "";
 
+	int chunk = 12;
+	for (int i = 0; i < 48; i += chunk) {
+		if (i == 0) {
+			C1 += cbcEncryption(P1_48.substr(i, chunk), IV, K);
+			C1_prev = C1;
+			C2 += cbcEncryption(P2_48.substr(i, chunk), IV, K);
+			C2_prev = C2;
+		} else {
+			C1 += cbcEncryption(P1_48.substr(i, chunk), C1_prev, K);
+			C1_prev = C1.substr(i, chunk);
+			C2 += cbcEncryption(P2_48.substr(i, chunk), C2_prev, K);
+			C2_prev = C2.substr(i, chunk);
+		}
+	}
 
+	cout << "Encryption:" << endl;
+	cout << "C1 = EK(P1 XOR IV) = EK(" << P1_48 << " XOR " << IV << ") = " << C1 << endl;
+	cout << "C2 = EK(P2 XOR C1) = EK(" << P2_48 << " XOR " << C1 << ") = " << C2 << endl;
+	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
+
+	cout << "Comparison:" << endl;
+	for (int i = 0; i < 48; i++) {
+
+	}
 }
 
 void displayCBC() {
