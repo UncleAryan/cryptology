@@ -78,10 +78,27 @@ void displayAvalancheEffect() {
 	cout << "C2 = EK(P2 XOR C1) = EK(" << P2_48 << " XOR " << C1 << ") = " << C2 << endl;
 	cout << "(C1, C2) = (" << C1 << ", " << C2 << ")" << endl << endl;
 
-	cout << "Comparison:" << endl;
+	cout << "Comparison: C1 & C2" << endl;
+	vector<int> diffIndices;
 	for (int i = 0; i < 48; i++) {
-
+		if (C1.substr(i, 1) != C2.substr(i, 1)) {
+			diffIndices.push_back(i);
+		}
 	}
+
+	cout << "Bits at following indices differ: ";
+	for (int i = 0; i < diffIndices.size(); i++) {
+		if (i == diffIndices.size() - 1) {
+			cout << diffIndices[i] << endl << endl;
+		} else {
+			cout << diffIndices[i] << ", ";
+		}
+	}
+
+	cout << "Analysis: " << endl;
+	cout << "1 bit change in plaintext changed " << diffIndices.size() << " bits in ciphertext." << endl;
+	cout << "The avalanche effect ensures that the two ciphertexts are significantly different, even if the change occurred early in the message due to the expansion function and the S-box substitution combined with Feistel rounds." << endl;
+	cout << "Another reason for the avalanche effect is the chaining as each ciphertext block is fed into encryption of next block so a scrambled difference reaches every later block." << endl;
 }
 
 void displayCBC() {
