@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <cmath>
+#include <bitset>
 
 using namespace std;
 
@@ -10,6 +11,7 @@ string expand(string);
 string XOR(string, string);
 int binary_to_int(string);
 void displayKnownPair();
+string searchAllPossibleKeys();
 
 const string S1_lookup[2][8] = {
 	{"101", "010", "001", "110", "011", "100", "111", "000"},
@@ -21,16 +23,32 @@ const string S2_lookup[2][8] = {
 	{"101", "011", "000", "111", "110", "010", "001", "100"}
 };
 
-const string key = "111000111";
-const string K1 = key.substr(0, 8);
-const string K2 = key.substr(1, 8);
+const string K = "111000111";
+const string K1 = K.substr(0, 8);
+const string K2 = K.substr(1, 8);
 const string plaintext = "100010110101";
 const string ciphertext = "001101001010"; // obtained from running 2-round S-DES encryption
 
 int main() {
 	displayKnownPair();
 
+	searchAllPossibleKeys();
+
 	return 0;
+}
+
+/*
+	Searches 2^9 = 512 possibe keys using 9-bit key length until a key encrypts plaintext to match known ciphertext
+*/
+string searchAllPossibleKeys() {
+	cout << "Here are all possible keys in binary: " << endl;
+
+	for (int key = 0; key < 512; key++) {
+		string binaryString = bitset<9>(key).to_string();
+		cout << binaryString << endl;
+	}
+	
+	return "";
 }
 
 void displayKnownPair() {
