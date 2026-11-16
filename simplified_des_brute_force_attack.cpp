@@ -11,7 +11,8 @@ string expand(string);
 string XOR(string, string);
 int binary_to_int(string);
 void displayKnownPair();
-string searchAllPossibleKeys();
+void searchAllPossibleKeys();
+string twoRoundEncryption(string, string);
 
 const string S1_lookup[2][8] = {
 	{"101", "010", "001", "110", "011", "100", "111", "000"},
@@ -40,15 +41,23 @@ int main() {
 /*
 	Searches 2^9 = 512 possibe keys using 9-bit key length until a key encrypts plaintext to match known ciphertext
 */
-string searchAllPossibleKeys() {
-	cout << "Here are all possible keys in binary: " << endl;
+void searchAllPossibleKeys() {
+	string recoveredKey = "";
 
 	for (int key = 0; key < 512; key++) {
 		string binaryString = bitset<9>(key).to_string();
-		cout << binaryString << endl;
+		cout << "Encrypting 2-rounds with key = " << binaryString << endl;
+		string generatedCiphertext = twoRoundEncryption(plaintext, binaryString);
+		cout << "Ciphertext = " << generatedCiphertext << endl << endl;
+		if (generatedCiphertext == ciphertext) {
+			recoveredKey = binaryString;
+			cout << "=====================================" << endl;
+			cout << "CIPHERTEXT MATCHES PAIR. KEY FOUND." << endl << endl;
+			cout << "=====================================" << endl;
+		}
 	}
-	
-	return "";
+
+	cout << "Recovered key = " << recoveredKey << endl;	
 }
 
 void displayKnownPair() {
@@ -73,6 +82,21 @@ void displayKnownPair() {
 	cout << "Plaintext: " << L0R0 << endl << endl;
 
 	cout << "Known pair -> (P, C) = (" << L0R0 << ", " << R2L2 << ")" << endl;   
+}
+
+/*
+	Runs 2-rounds of S-DES encryption on given plaintext and a provided key, returns ciphertext.
+*/
+string twoRoundEncryption(string plaintext, string key) {
+	string K1 = key.substr(0, 8);
+	string K2 = key.substr(1, 8);
+
+	string L1R1 = encrypt(plaintext, K1);
+	string L2R2 = encrypt(L1R1, K2);
+	
+	string R2L2 = L2R2.substr(6, 6) + L2R2.substr(0, 6);
+
+	return R2L2;
 }
 
 /*
