@@ -9,6 +9,7 @@ string decrypt(string, string);
 string expand(string);
 string XOR(string, string);
 int binary_to_int(string);
+void displayKnownPair();
 
 const string S1_lookup[2][8] = {
 	{"101", "010", "001", "110", "011", "100", "111", "000"},
@@ -27,6 +28,12 @@ const string plaintext = "100010110101";
 const string ciphertext = "001101001010"; // obtained from running 2-round S-DES encryption
 
 int main() {
+	displayKnownPair();
+
+	return 0;
+}
+
+void displayKnownPair() {
 	string L1R1 = encrypt(plaintext, K1);
 	string L2R2 = encrypt(L1R1, K2);
 	
@@ -47,7 +54,7 @@ int main() {
 
 	cout << "Plaintext: " << L0R0 << endl << endl;
 
-	return 0;
+	cout << "Known pair -> (P, C) = (" << L0R0 << ", " << R2L2 << ")" << endl;   
 }
 
 /*
