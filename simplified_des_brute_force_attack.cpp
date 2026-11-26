@@ -2,8 +2,10 @@
 #include <string>
 #include <cmath>
 #include <bitset>
+#include <chrono> // for measuring time
 
 using namespace std;
+using namespace std::chrono;
 
 string encrypt(string, string);
 string decrypt(string, string);
@@ -33,7 +35,13 @@ const string ciphertext = "001101001010"; // obtained from running 2-round S-DES
 int main() {
 	displayKnownPair();
 
+	auto start = high_resolution_clock::now();
 	searchAllPossibleKeys();
+	auto stop = high_resolution_clock::now();
+
+	auto duration = duration_cast<milliseconds>(stop - start);
+
+	cout << endl << "Time taken to test all keys: " << duration.count() << " milliseconds" << endl;
 
 	return 0;
 }
