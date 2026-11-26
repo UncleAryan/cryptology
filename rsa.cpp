@@ -1,7 +1,6 @@
 #include <iostream>
 #include <vector>
 #include <random>
-#include <chrono>
 
 using namespace std;
 
@@ -9,16 +8,43 @@ const int TABLE_ROW = 15;
 const int TABLE_COL = 8;
 
 int getPrime();
+int gcd(int, int);
+
 void printTable(int[TABLE_ROW][TABLE_COL]);
+int getPhi(int, int);
 
+int main() {   
+    cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
+    int M;
+    cin >> M;              
 
-int main() {                                    
     int p = getPrime();
     int q = getPrime();
+    int n = p * q;
+    int phi = getPhi(p, q);
 
-    cout << "p = " << p << ", q = " << q << endl;
+    cout << endl << "p = " << p << endl;
+    cout << "q = " << q << endl;
+    cout << "n = " << n << endl;
+    cout << "phi = " << phi << endl;
+
 
     return 0;
+}
+
+/*
+	Returns gcd(e, phi) using Euclid's Algorithm
+    Will keep track of an array for ExtendedEuclid
+*/
+int gcd26(int e, int phi) {
+	return 0;
+}
+
+/*
+    Returns phi using primes p and q that form n
+*/
+int getPhi(int p, int q) {
+    return ((p - 1)*(q - 1));
 }
 
 /*
