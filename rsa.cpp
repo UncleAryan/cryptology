@@ -11,6 +11,7 @@ int getPrime();
 int GCD(int, int, vector<int>&);
 int GCD(int, int);
 void extendedEuclid(int, int, vector<int>, int&, int&);
+int fastExpo(int, int, int);
 
 void printTable(int[TABLE_ROW][TABLE_COL]);
 int getPhi(int, int);
@@ -38,7 +39,7 @@ int main() {
     int y;
     extendedEuclid(17, 3120, multipliers, x, y);
     int d = getD(x, phi);
-    
+
     cout << endl << "p = " << p << endl;
     cout << "q = " << q << endl;
     cout << "n = " << n << endl;
@@ -46,7 +47,22 @@ int main() {
     cout << "e = " << e << endl;
     cout << "d = " << d;
 
+    cout << endl << endl << fastExpo(2, 100, 1000);
+
     return 0;
+}
+
+
+/*
+    Returns t^b (mod n)
+    Approach: Fast exponentiation algorithm that breaks exponent into binary
+    I am using the second (1) approach from Chapter 9 (2) slides for simplicity
+*/
+int fastExpo(int t, int b, int n) {
+    if (b == 0) {
+        return 1; // base case
+    }
+    return mod(t * fastExpo(t, b - 1, n), n);
 }
 
 /*
