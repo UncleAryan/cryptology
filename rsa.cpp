@@ -30,9 +30,9 @@ int main() {
     cout << "q = " << q << endl;
     cout << "n = " << n << endl;
     cout << "phi = " << phi << endl;
-    for (int m : multipliers) {
-        cout << m << " ";
-    }
+    int x;
+    int y;
+    extendedEuclid(17, 3120, multipliers, x, y);
 
     return 0;
 }
@@ -40,9 +40,26 @@ int main() {
 /*
     Given integers e, f finds x, y so that e*x + f*y = gcd(e, f)
     "f" represents phi. Then d = x mod phi (d is positive) 
+    Goal: Find x, y to calculate d = x mod f
 */
 void extendedEuclid(int e, int f, vector<int> multipliers, int& x, int& y) {
-    
+    int old_a = 1;
+    int old_b = 0;
+    int new_a = 0;
+    int new_b = 0;
+
+    for (int i = multipliers.size() - 1; i > -1; i--) {
+        int multiplierUsed = multipliers[i];
+        new_a = old_b;
+        new_b = (old_a - (multiplierUsed * old_b));
+        old_b = new_b;
+        old_a = new_a;
+    }
+
+    // 1 = (old_a * phi) + (old_b * e)
+
+    x = old_b;
+    y = old_a;
 }
 
 /*
