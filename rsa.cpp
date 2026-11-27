@@ -38,11 +38,12 @@ int main() {
     int y;
     extendedEuclid(17, 3120, multipliers, x, y);
     int d = getD(x, phi);
-
+    
     cout << endl << "p = " << p << endl;
     cout << "q = " << q << endl;
     cout << "n = " << n << endl;
     cout << "phi = " << phi << endl;
+    cout << "e = " << e << endl;
     cout << "d = " << d;
 
     return 0;
