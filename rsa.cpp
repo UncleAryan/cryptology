@@ -15,6 +15,7 @@ void printTable(int[TABLE_ROW][TABLE_COL]);
 int getPhi(int, int);
 int getD(int, int);
 int mod(int, int);
+int chooseE(int phi);
 
 int main() {   
     cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
@@ -27,18 +28,26 @@ int main() {
     int phi = getPhi(p, q);
     vector<int> multipliers;
     int gcd = GCD(17, 3120, multipliers);
+    int x;
+    int y;
+    extendedEuclid(17, 3120, multipliers, x, y);
+    int d = getD(x, phi);
 
     cout << endl << "p = " << p << endl;
     cout << "q = " << q << endl;
     cout << "n = " << n << endl;
     cout << "phi = " << phi << endl;
-    int x;
-    int y;
-    extendedEuclid(17, 3120, multipliers, x, y);
-    int d = getD(x, phi);
     cout << "d = " << d;
 
     return 0;
+}
+
+/*
+    Returns an e value such that 1 < e < phi and gcd(e, phi) = 1
+    Method: Keep randomly picking values between 1 and phi to find one that satisfies gcd = 1
+*/
+int chooseE(int phi) {
+    
 }
 
 /*
