@@ -28,6 +28,7 @@ int main() {
     cout << "n = " << n << endl;
     cout << "phi = " << phi << endl;
 
+    cout << gcd(100, 75);
 
     return 0;
 }
@@ -36,8 +37,21 @@ int main() {
 	Returns gcd(e, phi) using Euclid's Algorithm
     Will keep track of an array for ExtendedEuclid
 */
-int gcd26(int e, int phi) {
-	return 0;
+int gcd(int e, int phi) {
+    vector<int> remainders;
+
+    int product = phi;
+    int remainder = e;
+
+    while (remainder != 0) {
+        remainders.push_back(product / remainder);
+        int next = product % remainder;
+        product = remainder; 
+        remainder = next;
+    }
+
+
+    return product;
 }
 
 /*
