@@ -18,7 +18,7 @@ int fastExpo(int, int, int);
 void printTable(int[TABLE_ROW][TABLE_COL]);
 int getPhi(int, int);
 int getD(int, int);
-int mod(int, int);
+int mod(long long, int);
 int chooseE(int phi);
 int getRandomNumber(int, int);
 int getUserInput();
@@ -36,12 +36,13 @@ int main() {
     int phi = getPhi(p, q);
     int e = chooseE(phi);
     vector<int> multipliers;
-    int gcd = GCD(17, 3120, multipliers);
+    int gcd = GCD(e, phi, multipliers);
     int x;
     int y;
-    extendedEuclid(17, 3120, multipliers, x, y);
+    extendedEuclid(e, phi, multipliers, x, y);
     int d = getD(x, phi);
     int C = encrypt(M, e, n);
+    int M_recovered = decrypt(C, d, n);
 
     cout << endl << "p = " << p << endl;
     cout << "q = " << q << endl;
@@ -50,8 +51,19 @@ int main() {
     cout << "e = " << e << endl;
     cout << "d = " << d << endl;
     cout << "Encrypted = " << C << endl;
+    cout << "Decrypted = " << M_recovered << endl;
 
     return 0;
+}
+
+/*
+    Performs RSA decryption
+    Returns M = (C^d) mod n
+*/
+int decrypt(int C, int d, int n) {
+    int M = fastExpo(C, d, n);
+
+    return M;
 }
 
 /*
@@ -76,13 +88,23 @@ int getUserInput() {
 /*
     Returns t^b (mod n)
     Approach: Fast exponentiation algorithm that breaks exponent into binary
-    I am using the second (1) approach from Chapter 9 (2) slides for simplicity
 */
 int fastExpo(int t, int b, int n) {
     if (b == 0) {
-        return 1; // base case
+        // base case
+        return 1;
+    } 
+
+    int half = fastExpo(t, b / 2, n);
+    int halfSquared = mod((long long) half * half, n);
+
+    if (b % 2 == 0) {
+        // b > 0 even
+        return halfSquared;
+    } else {
+        // b > 0 odd
+        return mod((long long) t * halfSquared, n);
     }
-    return mod((long long)t * (long long)fastExpo(t, b - 1, n), n);
 }
 
 /*
@@ -111,17 +133,14 @@ int getD(int x, int phi) {
 /*
     Helper method to abstract moding
 */
-int mod(int valueBeingModded, int mod) {
-    int moddedValue = valueBeingModded;
-    
-    while (moddedValue < 0) {
-        moddedValue += mod;
-    }
-    while (moddedValue > mod) {
-        moddedValue -= mod;
+int mod(long long valueBeingModded, int mod) {
+    long long remainder = valueBeingModded % mod;
+
+    if (remainder < 0) {
+        remainder += mod;
     }
 
-    return moddedValue;
+    return (int) remainder;
 }
 
 /*
@@ -205,15 +224,15 @@ int getPrime() {
     for (int j = 1; j < TABLE_ROW; j++) {
         for (int col = 0; col < TABLE_COL; col++) {
             for (int i = 1; i < 8; i++) {
-                int p = table[j][col];
-                if (p % k[i] == 0) {
+                if (table[j][col] % k[i] == 0) {
                     table[j][col] = -1;
+                    break;
                 }
+            }
 
-                // if its a prime over 100, adding it to my list of primes over 100
-                if (p != -1 && p > 100) {
-                    primesOver100.push_back(p);
-                }
+            // if its a prime over 100, adding it to my list of primes over 100
+            if (table[j][col] != -1 && table[j][col] > 100) {
+                primesOver100.push_back(table[j][col]);
             }
         }
     }
