@@ -9,6 +9,7 @@ const int TABLE_COL = 8;
 
 int getPrime();
 int GCD(int, int, vector<int>&);
+int GCD(int, int);
 void extendedEuclid(int, int, vector<int>, int&, int&);
 
 void printTable(int[TABLE_ROW][TABLE_COL]);
@@ -16,6 +17,10 @@ int getPhi(int, int);
 int getD(int, int);
 int mod(int, int);
 int chooseE(int phi);
+int getRandomNumber(int, int);
+
+random_device rd; // random number engine in C++11
+mt19937 gen(rd()); // generates pseudo-random values
 
 int main() {   
     cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
@@ -47,7 +52,10 @@ int main() {
     Method: Keep randomly picking values between 1 and phi to find one that satisfies gcd = 1
 */
 int chooseE(int phi) {
-    
+    int e = getRandomNumber(2, phi - 1);
+    while (GCD(e, phi) != 1) {
+
+    }
 }
 
 /*
@@ -119,6 +127,15 @@ int GCD(int e, int phi, vector<int>& multipliers) {
 }
 
 /*
+    Returns GCD(e, phi) but does not care about keeping track of multipliers
+*/
+int GCD(int e, int phi) {
+    vector<int> multipliers;
+
+    return GCD(e, phi, multipliers);
+}
+
+/*
     Returns phi using primes p and q that form n
 */
 int getPhi(int p, int q) {
@@ -160,13 +177,16 @@ int getPrime() {
         }
     }
 
-    random_device rd; // random number engine in C++11
-    mt19937 gen(rd()); // generates pseudo-random values
-    uniform_int_distribution<int> dist(0, primesOver100.size() - 1); // defining range
-    int randomIndex = dist(gen); // generating random index
-    int randomPrime = primesOver100[randomIndex]; // getting element at random index
+    int randomPrime = getRandomNumber(0, primesOver100.size() - 1); // getting element at random index
 
     return randomPrime;
+}
+
+int getRandomNumber(int min, int max) {
+    uniform_int_distribution<int> dist(min, max); // defining range
+    int randomNumber = dist(gen); // generating random index
+
+    return randomNumber;
 }
 
 void printTable(int table[TABLE_ROW][TABLE_COL]) {
