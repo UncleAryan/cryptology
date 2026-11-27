@@ -31,6 +31,7 @@ int main() {
     int q = getPrime();
     int n = p * q;
     int phi = getPhi(p, q);
+    int e = chooseE(phi);
     vector<int> multipliers;
     int gcd = GCD(17, 3120, multipliers);
     int x;
@@ -53,9 +54,12 @@ int main() {
 */
 int chooseE(int phi) {
     int e = getRandomNumber(2, phi - 1);
+    
     while (GCD(e, phi) != 1) {
-
+        e = getRandomNumber(2, phi - 1);
     }
+
+    return e;
 }
 
 /*
@@ -177,7 +181,8 @@ int getPrime() {
         }
     }
 
-    int randomPrime = getRandomNumber(0, primesOver100.size() - 1); // getting element at random index
+    int randomIndex = getRandomNumber(0, primesOver100.size() - 1); // getting element at random index
+    int randomPrime = primesOver100[randomIndex];
 
     return randomPrime;
 }
