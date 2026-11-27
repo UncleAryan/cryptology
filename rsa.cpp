@@ -7,27 +7,29 @@ using namespace std;
 const int TABLE_ROW = 15;
 const int TABLE_COL = 8;
 
+// program requirement methods:
 int getPrime();
 int GCD(int, int, vector<int>&);
 int GCD(int, int);
 void extendedEuclid(int, int, vector<int>, int&, int&);
 int fastExpo(int, int, int);
 
+// helper methods:
 void printTable(int[TABLE_ROW][TABLE_COL]);
 int getPhi(int, int);
 int getD(int, int);
 int mod(int, int);
 int chooseE(int phi);
 int getRandomNumber(int, int);
+int getUserInput();
+int encrypt(int, int, int);
+int decrypt(int, int, int);
 
 random_device rd; // random number engine in C++11
 mt19937 gen(rd()); // generates pseudo-random values
 
 int main() {   
-    cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
-    int M;
-    cin >> M;              
-
+    int M = getUserInput();
     int p = getPrime();
     int q = getPrime();
     int n = p * q;
@@ -39,17 +41,35 @@ int main() {
     int y;
     extendedEuclid(17, 3120, multipliers, x, y);
     int d = getD(x, phi);
+    int C = encrypt(M, e, n);
 
     cout << endl << "p = " << p << endl;
     cout << "q = " << q << endl;
     cout << "n = " << n << endl;
     cout << "phi = " << phi << endl;
     cout << "e = " << e << endl;
-    cout << "d = " << d;
-
-    cout << endl << endl << fastExpo(2, 100, 1000);
+    cout << "d = " << d << endl;
+    cout << "Encrypted = " << C << endl;
 
     return 0;
+}
+
+/*
+    Performs RSA encryption 
+    Returns C = (M^e) mod n
+*/
+int encrypt(int M, int e, int n) {
+    int C = fastExpo(M, e, n);
+
+    return C;
+}
+
+int getUserInput() {
+    cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
+    int M;
+    cin >> M; 
+
+    return M;
 }
 
 
@@ -62,7 +82,7 @@ int fastExpo(int t, int b, int n) {
     if (b == 0) {
         return 1; // base case
     }
-    return mod(t * fastExpo(t, b - 1, n), n);
+    return mod((long long)t * (long long)fastExpo(t, b - 1, n), n);
 }
 
 /*
