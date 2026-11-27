@@ -13,6 +13,8 @@ void extendedEuclid(int, int, vector<int>, int&, int&);
 
 void printTable(int[TABLE_ROW][TABLE_COL]);
 int getPhi(int, int);
+int getD(int, int);
+int mod(int, int);
 
 int main() {   
     cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
@@ -33,8 +35,35 @@ int main() {
     int x;
     int y;
     extendedEuclid(17, 3120, multipliers, x, y);
+    int d = getD(x, phi);
+    cout << "d = " << d;
 
     return 0;
+}
+
+/*
+    Returns x mod phi
+*/
+int getD(int x, int phi) {
+    int d = mod(x, phi);
+
+    return d;
+}
+
+/*
+    Helper method to abstract moding
+*/
+int mod(int valueBeingModded, int mod) {
+    int moddedValue = valueBeingModded;
+    
+    while (moddedValue < 0) {
+        moddedValue += mod;
+    }
+    while (moddedValue > mod) {
+        moddedValue -= mod;
+    }
+
+    return moddedValue;
 }
 
 /*
