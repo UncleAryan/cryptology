@@ -8,7 +8,8 @@ const int TABLE_ROW = 15;
 const int TABLE_COL = 8;
 
 int getPrime();
-int gcd(int, int);
+int GCD(int, int, vector<int>&);
+void extendedEuclid(int, int, vector<int>, int&, int&);
 
 void printTable(int[TABLE_ROW][TABLE_COL]);
 int getPhi(int, int);
@@ -22,34 +23,42 @@ int main() {
     int q = getPrime();
     int n = p * q;
     int phi = getPhi(p, q);
+    vector<int> multipliers;
+    int gcd = GCD(17, 3120, multipliers);
 
     cout << endl << "p = " << p << endl;
     cout << "q = " << q << endl;
     cout << "n = " << n << endl;
     cout << "phi = " << phi << endl;
-
-    cout << gcd(100, 75);
+    for (int m : multipliers) {
+        cout << m << " ";
+    }
 
     return 0;
+}
+
+/*
+    Given integers e, f finds x, y so that e*x + f*y = gcd(e, f)
+    "f" represents phi. Then d = x mod phi (d is positive) 
+*/
+void extendedEuclid(int e, int f, vector<int> multipliers, int& x, int& y) {
+    
 }
 
 /*
 	Returns gcd(e, phi) using Euclid's Algorithm
     Will keep track of an array for ExtendedEuclid
 */
-int gcd(int e, int phi) {
-    vector<int> remainders;
-
+int GCD(int e, int phi, vector<int>& multipliers) {
     int product = phi;
     int remainder = e;
 
     while (remainder != 0) {
-        remainders.push_back(product / remainder);
+        multipliers.push_back(product / remainder);
         int next = product % remainder;
         product = remainder; 
         remainder = next;
     }
-
 
     return product;
 }
