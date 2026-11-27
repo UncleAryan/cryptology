@@ -21,7 +21,7 @@ int getD(int, int);
 int mod(long long, int);
 int chooseE(int phi);
 int getRandomNumber(int, int);
-int getUserInput();
+int getMessage();
 int encrypt(int, int, int);
 int decrypt(int, int, int);
 
@@ -29,29 +29,42 @@ random_device rd; // random number engine in C++11
 mt19937 gen(rd()); // generates pseudo-random values
 
 int main() {   
-    int M = getUserInput();
-    int p = getPrime();
-    int q = getPrime();
-    int n = p * q;
-    int phi = getPhi(p, q);
-    int e = chooseE(phi);
-    vector<int> multipliers;
-    int gcd = GCD(e, phi, multipliers);
-    int x;
-    int y;
-    extendedEuclid(e, phi, multipliers, x, y);
-    int d = getD(x, phi);
-    int C = encrypt(M, e, n);
-    int M_recovered = decrypt(C, d, n);
+    bool loop = true;
 
-    cout << endl << "p = " << p << endl;
-    cout << "q = " << q << endl;
-    cout << "n = " << n << endl;
-    cout << "phi = " << phi << endl;
-    cout << "e = " << e << endl;
-    cout << "d = " << d << endl;
-    cout << "Encrypted = " << C << endl;
-    cout << "Decrypted = " << M_recovered << endl;
+    while (loop) {
+        int M = getMessage();
+        int p = getPrime();
+        int q = getPrime();
+        int n = p * q;
+        int phi = getPhi(p, q);
+        int e = chooseE(phi);
+        vector<int> multipliers;
+        int gcd = GCD(e, phi, multipliers);
+        int x;
+        int y;
+        extendedEuclid(e, phi, multipliers, x, y);
+        int d = getD(x, phi);
+        int C = encrypt(M, e, n);
+        int M_recovered = decrypt(C, d, n);
+
+        cout << endl << "p = " << p << endl;
+        cout << "q = " << q << endl;
+        cout << "n = " << n << endl;
+        cout << "phi = " << phi << endl;
+        cout << "e = " << e << endl;
+        cout << "d = " << d << endl;
+        cout << "Encrypted = " << C << endl;
+        cout << "Decrypted = " << M_recovered << endl;
+
+        cout << "Would you like to encrypt/decrypt again?" << endl;
+        cout << "Y/y for yes, N/n for no: ";
+
+        char response;
+        cin >> response;
+        if (response == 'N' || response == 'n') {
+            loop = false;
+        } 
+    }
 
     return 0;
 }
@@ -76,14 +89,13 @@ int encrypt(int M, int e, int n) {
     return C;
 }
 
-int getUserInput() {
+int getMessage() {
     cout << "Please enter a positive integer value < 1000 to encrypt/decrypt using RSA: ";
     int M;
     cin >> M; 
 
     return M;
 }
-
 
 /*
     Returns t^b (mod n)
